@@ -1,0 +1,50 @@
+import { createServer } from 'node:http';
+import { env } from './config/env';
+import { connectDatabase, disconnectDatabase } from './db/connect';
+import { createApp } from './app';
+import { startScheduler, stopScheduler } from './jobs/scheduler';
+import { User } from './models';
+import { startRealtime, stopRealtime } from './realtime/socket';
+import { ensureBasics, ensureFirstAdmin } from './services/bootstrap';
+import { logger } from './utils/logger';
+
+async function main() {
+  await connectDatabase();
+  await ensureBasics();
+  if (env.demoMode && !(await User.exists({}))) {
+    logger.info('The database is empty. Adding DEMO DATA.');
+    const { seedDemo } = await import('./seed');
+    await seedDemo();
+  }
+  await ensureFirstAdmin();
+
+  const server = createServer(createApp());
+  startRealtime(server);
+  server.on('error', (error: NodeJS.ErrnoException) => {
+    logger.error(error.code === 'EADDRINUSE' ? `Port ${env.PORT} is already in use. Stop the other program or change PORT in .env.` : String(error));
+    process.exit(1);
+  });
+  server.listen(env.PORT, () => {
+    logger.info(`API ready on http://localhost:${env.PORT}`);
+    logger.info(`AI: ${env.aiEnabled ? env.GEMINI_MODEL : 'built-in parser and rules'} | Storage: ${env.STORAGE_PROVIDER} | Demo data: ${env.demoMode ? 'on' : 'off'}`);
+  });
+  startScheduler();
+
+  let stopping = false;
+  const stop = async () => {
+    if (stopping) return;
+    stopping = true;
+    stopScheduler();
+    await stopRealtime();
+    server.close();
+    await disconnectDatabase();
+    process.exit(0);
+  };
+  process.on('SIGINT', () => void stop());
+  process.on('SIGTERM', () => void stop());
+}
+
+main().catch((error: unknown) => {
+  logger.error({ err: error }, 'The server could not start');
+  setTimeout(() => process.exit(1), 200);
+});
