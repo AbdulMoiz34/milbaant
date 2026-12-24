@@ -26,7 +26,7 @@ export function cookieOptions(): CookieOptions {
   return {
     httpOnly: true,
     sameSite: env.COOKIE_SAMESITE,
-    secure: env.isProduction || env.COOKIE_SAMESITE === 'none',
+    secure: env.https || env.COOKIE_SAMESITE === 'none',
     path: '/',
   };
 }

@@ -19,7 +19,7 @@ export function PublicHeader({ inverse }: { inverse?: boolean }) {
   const { data: me } = useMe();
   const [open, setOpen] = useState(false);
   return (
-    <header className={cn('mx-auto flex max-w-6xl items-center justify-between gap-6 px-4 py-4 sm:px-6 lg:px-8', inverse ? 'text-white' : 'text-ink-900')}>
+    <header className={cn('mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:gap-6 sm:px-6 lg:px-8', inverse ? 'text-white' : 'text-ink-900')}>
       <Link to="/" className="flex items-center gap-2.5" aria-label={`${BRAND.name} home`}>
         <LogoMark {...(inverse ? { inverse: true } : {})} />
         <span className={cn('font-display text-xl', !inverse && 'text-brand-900')}>{BRAND.name}</span>
@@ -34,7 +34,7 @@ export function PublicHeader({ inverse }: { inverse?: boolean }) {
       <div className="flex items-center gap-2">
         {me ? (
           <Button asChild variant={inverse ? 'inverse' : 'primary'}>
-            <Link to={HOME[me.role]}>Open dashboard</Link>
+            <Link to={HOME[me.role]}>Dashboard</Link>
           </Button>
         ) : (
           <>

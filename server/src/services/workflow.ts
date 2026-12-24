@@ -54,7 +54,8 @@ export class Effects {
         at: new Date(),
         ...event,
         actor: user?._id ?? null,
-        actorName: this.actor?.ngo?.name ?? user?.name ?? null,
+        // Timelines are read by donors, NGOs and volunteers, so a household is never named in them.
+        actorName: user?.role === 'beneficiary' ? null : (this.actor?.ngo?.name ?? user?.name ?? null),
         actorRole: user?.role ?? 'system',
       },
     ]);

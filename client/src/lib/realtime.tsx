@@ -35,8 +35,19 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       if (wasConnected) refresh('donations', 'donation', 'requests', 'request', 'assignments', 'assignment', 'dashboard', 'notifications');
       wasConnected = true;
     });
-    socket.on('disconnect', () => setConnection('reconnecting'));
-    socket.on('connect_error', () => setConnection('reconnecting'));
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    socket.on('disconnect', (reason) => {
+      setConnection('reconnecting');
+      if (reason !== 'io server disconnect') return;
+      // The server ended the connection: after a new password, a new role or a suspension.
+      refresh('me');
+      retry = setTimeout(() => socket.connect(), 800);
+    });
+    socket.on('connect_error', () => {
+      setConnection('reconnecting');
+      // Not active means the server refused the session, so check whether we are still signed in.
+      if (!socket.active) refresh('me');
+    });
 
     socket.on('notification:new', (n) => {
       refresh('notifications');
@@ -56,6 +67,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       client.setQueryData<TrackingPointDTO[]>(['path', assignmentId], (old) => (old ? [...old, point] : old));
     });
     return () => {
+      clearTimeout(retry);
       socket.removeAllListeners();
       socket.disconnect();
       setConnection('connecting');

@@ -16,7 +16,7 @@ type Row<K extends string> = { label: string; full: string } & Record<K, number>
 function ChartFrame({ title, description, legend, table, children }: { title: string; description?: string | undefined; legend?: ReactNode; table: ReactNode; children: ReactNode }) {
   const [asTable, setAsTable] = useState(false);
   return (
-    <section className="min-w-0 rounded-lg border border-line bg-surface p-5">
+    <section className="flex min-w-0 flex-col rounded-lg border border-line bg-surface px-5 pt-4 pb-5">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
         <div>
           <h2 className="text-lg font-bold">{title}</h2>
@@ -27,7 +27,7 @@ function ChartFrame({ title, description, legend, table, children }: { title: st
         </button>
       </div>
       {!asTable && legend}
-      {asTable ? <div className="overflow-x-auto">{table}</div> : children}
+      {asTable ? <div className="relative overflow-x-auto">{table}</div> : children}
     </section>
   );
 }
@@ -82,7 +82,7 @@ export function ColumnChart<K extends string>({ title, description, rows, series
       {empty ? (
         <p className="grid h-56 place-items-center text-ink-500">Nothing in this period yet.</p>
       ) : (
-        <div className="h-60" role="img" aria-label={`${title}. ${rows.map((r) => `${r.full}: ${series.map((s) => `${r[s.key]} ${s.label.toLowerCase()}`).join(', ')}`).join('. ')}`}>
+        <div className="h-60 lg:h-auto lg:min-h-60 lg:flex-1" role="img" aria-label={`${title}. ${rows.map((r) => `${r.full}: ${series.map((s) => `${r[s.key]} ${s.label.toLowerCase()}`).join(', ')}`).join('. ')}`}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={rows} margin={{ top: 8, right: 4, bottom: 0, left: 0 }} barGap={2} barCategoryGap="28%">
               <CartesianGrid vertical={false} stroke={GRID} />
@@ -122,7 +122,7 @@ export function ColumnChart<K extends string>({ title, description, rows, series
 export function RankedBars({ title, description, items, format = (n) => n.toLocaleString('en'), empty = 'Nothing in this period yet.', color = SERIES.green }: { title: string; description?: string; items: { label: string; value: number; note?: string }[]; format?: (n: number) => string; empty?: string; color?: string }) {
   const max = Math.max(1, ...items.map((i) => i.value));
   return (
-    <section className="min-w-0 rounded-lg border border-line bg-surface p-5">
+    <section className="min-w-0 rounded-lg border border-line bg-surface px-5 pt-4 pb-5">
       <h2 className="text-lg font-bold">{title}</h2>
       {description && <p className="text-sm text-ink-500">{description}</p>}
       {items.length === 0 ? (

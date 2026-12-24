@@ -37,8 +37,11 @@ function UserMenu() {
     <Menu
       label="Your account"
       trigger={
-        <button type="button" className="flex min-h-11 items-center gap-2 rounded-md px-1.5 text-left hover:bg-sunken" aria-label={`Account menu for ${me.name}`}>
+        <button type="button" className="flex min-h-11 items-center gap-2 rounded-md px-1.5 text-left hover:bg-sunken">
           <Avatar name={me.name} />
+          <span className="sr-only">
+            Account menu for <span className="lg:hidden">{me.name}</span>
+          </span>
           <span className="hidden max-w-44 leading-tight lg:block">
             <span className="block truncate text-sm font-bold">{me.name}</span>
             <span className="block truncate text-xs text-ink-500">{me.ngo?.name ?? ROLE_LABEL[me.role]}</span>

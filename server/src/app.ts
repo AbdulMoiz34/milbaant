@@ -31,9 +31,10 @@ export function createApp(): Express {
           fontSrc: ["'self'", 'data:'],
           objectSrc: ["'none'"],
           frameAncestors: ["'none'"],
-          upgradeInsecureRequests: env.isProduction ? [] : null,
+          upgradeInsecureRequests: env.https ? [] : null,
         },
       },
+      strictTransportSecurity: env.https,
       // OpenStreetMap refuses map tiles when the browser does not say which site is asking.
       referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
       crossOriginResourcePolicy: { policy: 'cross-origin' },

@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import type { LoginInput, MeDTO, RegisterInput, Role } from '@milbaant/shared';
 import { api } from '@/lib/api';
@@ -21,13 +21,21 @@ export function useAccount(): MeDTO {
   return data;
 }
 
+const PUBLIC_KEYS = ['me', 'meta', 'impact'];
+/**
+ * Nothing from a previous account may stay in memory. "me" itself is updated rather than removed:
+ * screens that are already open keep listening to it, and live updates start or stop with it.
+ */
+function switchAccount(client: QueryClient, me: MeDTO | null) {
+  client.setQueryData(['me'], me);
+  client.removeQueries({ predicate: (q) => !PUBLIC_KEYS.includes(String(q.queryKey[0])) });
+}
+
 function useSignedIn(redirect?: string | null) {
   const client = useQueryClient();
   const navigate = useNavigate();
   return (me: MeDTO) => {
-    // Nothing from a previous account may stay in memory.
-    client.clear();
-    client.setQueryData(['me'], me);
+    switchAccount(client, me);
     const home = HOME[me.role];
     void navigate(redirect?.startsWith(home) ? redirect : home, { replace: true });
   };
@@ -47,8 +55,7 @@ export function useLogout() {
   return useAction(() => api.post('/auth/logout'), {
     invalidate: [],
     onDone: () => {
-      client.clear();
-      client.setQueryData(['me'], null);
+      switchAccount(client, null);
       void navigate('/');
     },
   });

@@ -17,6 +17,10 @@ const volunteer = () => import('@/pages/volunteer');
 const beneficiary = () => import('@/pages/beneficiary');
 const admin = () => import('@/pages/admin');
 const shared = () => import('@/pages/shared');
+// Pages with charts are separate, because the chart library is large.
+const ngoImpact = () => import('@/pages/ngo/impact');
+const adminOverview = () => import('@/pages/admin/overview');
+const adminReports = () => import('@/pages/admin/reports');
 
 const area = (role: Role, children: RouteObject[]): RouteObject => ({
   path: role,
@@ -63,7 +67,7 @@ export const router = createBrowserRouter([
         { path: 'requests/:id', ...page(ngo, 'NgoRequestPage') },
         { path: 'deliveries', ...page(ngo, 'NgoDeliveriesPage') },
         { path: 'volunteers', ...page(ngo, 'NgoVolunteersPage') },
-        { path: 'impact', ...page(ngo, 'NgoImpactPage') },
+        { path: 'impact', ...page(ngoImpact, 'NgoImpactPage') },
         { path: 'team', ...page(ngo, 'NgoTeamPage') },
         { path: 'organisation', ...page(ngo, 'NgoOrganisationPage') },
       ]),
@@ -80,7 +84,7 @@ export const router = createBrowserRouter([
         { path: 'requests/:id', ...page(beneficiary, 'BeneficiaryRequestPage') },
       ]),
       area('admin', [
-        { index: true, ...page(admin, 'AdminOverviewPage') },
+        { index: true, ...page(adminOverview, 'AdminOverviewPage') },
         { path: 'verifications', ...page(admin, 'VerificationsPage') },
         { path: 'verifications/ngos/:id', ...page(admin, 'NgoVerificationPage') },
         { path: 'verifications/volunteers/:id', ...page(admin, 'VolunteerVerificationPage') },
@@ -94,7 +98,7 @@ export const router = createBrowserRouter([
         { path: 'deliveries', ...page(admin, 'AdminDeliveriesPage') },
         { path: 'complaints', ...page(admin, 'ComplaintsPage') },
         { path: 'complaints/:id', ...page(admin, 'ComplaintPage') },
-        { path: 'reports', ...page(admin, 'ReportsPage') },
+        { path: 'reports', ...page(adminReports, 'ReportsPage') },
         { path: 'categories', ...page(admin, 'CategoriesPage') },
         { path: 'areas', ...page(admin, 'AreasPage') },
         { path: 'audit', ...page(admin, 'AuditLogPage') },

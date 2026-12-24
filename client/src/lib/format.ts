@@ -10,6 +10,8 @@ export const dayDifference = (d: Date, from = new Date()) => Math.round((startOf
 export const formatTime = (iso: string) => time.format(new Date(iso));
 export const formatDate = (iso: string) => full.format(new Date(iso));
 
+/* Numbers stay on one line with their unit: \u00a0 is a space that does not break. */
+
 /** "7:30 PM", "tomorrow, 9:00 AM" or "12 Jan, 4:00 PM" */
 export function formatWhen(iso: string): string {
   const d = new Date(iso);
@@ -23,21 +25,21 @@ export function formatWhen(iso: string): string {
 export function formatAgo(iso: string, now = Date.now()): string {
   const minutes = Math.round((now - new Date(iso).getTime()) / 60_000);
   if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 60) return `${minutes}\u00a0min\u00a0ago`;
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} h ago`;
+  if (hours < 24) return `${hours}\u00a0h\u00a0ago`;
   const days = Math.round(hours / 24);
-  if (days < 7) return `${days} ${days === 1 ? 'day' : 'days'} ago`;
+  if (days < 7) return `${days}\u00a0${days === 1 ? 'day' : 'days'}\u00a0ago`;
   return formatDate(iso);
 }
 
 /** "2 h 10 min" */
 export function formatDuration(ms: number): string {
   const minutes = Math.max(0, Math.round(ms / 60_000));
-  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 60) return `${minutes}\u00a0min`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 48) return minutes % 60 ? `${hours} h ${minutes % 60} min` : `${hours} h`;
-  return `${Math.round(hours / 24)} days`;
+  if (hours < 48) return minutes % 60 ? `${hours}\u00a0h ${minutes % 60}\u00a0min` : `${hours}\u00a0h`;
+  return `${Math.round(hours / 24)}\u00a0days`;
 }
 export function formatMinutes(minutes: number | null): string {
   return minutes === null ? 'No data yet' : formatDuration(minutes * 60_000);

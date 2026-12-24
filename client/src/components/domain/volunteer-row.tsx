@@ -29,11 +29,15 @@ export function VolunteerRow({ volunteer: v, actions, children }: { volunteer: V
           {v.verificationStatus === 'verified' ? <StatusChip meta={AVAILABILITY[v.availability]} /> : <StatusChip meta={VERIFICATION_STATUS[v.verificationStatus]} />}
         </span>
       </div>
-      {v.about && <p className="max-w-[65ch] text-ink-700">{v.about}</p>}
-      <p className="text-sm text-ink-500">Areas: {v.serviceAreas.length ? v.serviceAreas.map((a) => a.name).join(', ') : 'none chosen yet'}</p>
-      {v.verificationNote && v.verificationStatus !== 'verified' && <p className="text-sm font-medium text-danger-700">Note: {v.verificationNote}</p>}
-      {children}
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      <div className="grid gap-3 sm:pl-14">
+        <div>
+          {v.about && <p className="max-w-[65ch] text-ink-700">{v.about}</p>}
+          <p className="text-sm text-ink-500">Areas: {v.serviceAreas.length ? v.serviceAreas.map((a) => a.name).join(', ') : 'none chosen yet'}</p>
+        </div>
+        {v.verificationNote && v.verificationStatus !== 'verified' && <p className="text-sm font-medium text-danger-700">Note: {v.verificationNote}</p>}
+        {children}
+        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      </div>
     </li>
   );
 }

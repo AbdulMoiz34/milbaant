@@ -100,7 +100,7 @@ function CategoryDialog({ category, onClose }: { category: CategoryDTO | null; o
         <Field label="Name" error={fields.name}>
           <Input value={form.name} maxLength={60} onChange={(e) => set({ name: e.target.value })} />
         </Field>
-        <Field label="Examples" optional hint="Shown to donors under the name" error={fields.description}>
+        <Field label="Examples" optional hint="Shown to donors when they pick this category" error={fields.description}>
           <Input value={form.description} maxLength={200} onChange={(e) => set({ description: e.target.value })} />
         </Field>
         <ChoiceGroup<CategoryGroup> legend="Type" value={form.group} onChange={(group) => set(group === 'essentials' ? { group, requiresExpiry: false, requiresPreparedAt: false } : { group })} options={[{ value: 'food', label: 'Food' }, { value: 'essentials', label: 'Other essentials' }]} />
@@ -137,7 +137,7 @@ export function AreasPage() {
       <PageHeader title="Service areas" description="NGOs choose the areas they serve. Donations and requests go to the NGOs of their area." actions={<Button icon={<Plus aria-hidden />} onClick={() => setEditing('new')}>Add area</Button>} />
       <QueryView query={areas}>
         {(list) => (
-          <div className="grid items-start gap-5 lg:grid-cols-[1fr_1fr]">
+          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
             <MapView label="Service areas" className="h-80 lg:sticky lg:top-20 lg:order-2 lg:h-[34rem]" pins={list.filter((a) => a.active).map((a) => ({ id: a.id, kind: 'ngo', position: a.center, label: a.name }))} circles={list.filter((a) => a.active).map((a) => ({ center: a.center, radiusKm: a.radiusKm }))} />
             <ul className="divide-y divide-line rounded-lg border border-line bg-surface lg:order-1">
               {list.map((a) => (
@@ -150,8 +150,14 @@ export function AreasPage() {
                       {a.city}, {a.radiusKm} km around the centre
                     </p>
                     {a.aliases.length > 0 && (
-                      <p lang="ur-Latn" className="truncate text-sm text-ink-500">
-                        Also called {a.aliases.join(', ')}
+                      <p className="text-sm leading-[2.1] text-ink-500">
+                        Also called{' '}
+                        {a.aliases.map((name, i) => (
+                          <span key={name}>
+                            {i > 0 && ', '}
+                            <bdi>{name}</bdi>
+                          </span>
+                        ))}
                       </p>
                     )}
                   </div>

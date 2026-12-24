@@ -364,8 +364,9 @@ function DonationFields({ meta, form, setForm, photos, setPhotos, evidence, high
                 </option>
               ))}
             </Select>
+            {category?.description && <p className="text-sm text-ink-500">{category.description}</p>}
           </Field>
-          <div className="grid grid-cols-[1fr_1.1fr] items-end gap-2">
+          <div className="grid grid-cols-[1fr_1.1fr] items-end gap-2 self-start">
             <Field label="Quantity" error={error('amount')} hint={hint('amount')} aside={aside('amount')}>
               <Input type="number" inputMode="decimal" min={0} step="any" value={form.amount} onChange={(e) => set({ amount: e.target.value })} />
             </Field>

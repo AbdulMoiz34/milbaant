@@ -168,7 +168,7 @@ export const presentEvent = (e: ActivityEventDoc): EventDTO => ({
   type: e.type,
   message: e.message,
   actorRole: e.actorRole,
-  actorName: e.actorName ?? null,
+  actorName: e.actorRole === 'beneficiary' ? null : (e.actorName ?? null),
   note: e.note ?? null,
   at: iso(e.at)!,
 });

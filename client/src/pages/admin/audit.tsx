@@ -34,6 +34,7 @@ const ACTION: Record<string, string> = {
   'complaint.resolved': 'Resolved a report',
   'complaint.dismissed': 'Dismissed a report',
   'delivery.verified': 'Verified a delivery',
+  'demo.loaded': 'Loaded the demo data',
   'document.added': 'Added a verification document',
   'donation.created': 'Posted a donation',
   'donation.updated': 'Changed a donation',

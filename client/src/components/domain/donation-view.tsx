@@ -210,7 +210,10 @@ function DeliveryRow({ allocation: a, actions }: { allocation: AllocationDTO; ac
       {v && (
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-700">
           <span className="inline-flex items-center gap-1.5">
-            <Bike className="size-4 text-ink-500" aria-hidden /> <strong>{v.volunteer.name}</strong>, {VEHICLE_LABEL[v.volunteer.vehicle].toLowerCase()}
+            <Bike className="size-4 text-ink-500" aria-hidden />
+            <span>
+              <strong>{v.volunteer.name}</strong>, {VEHICLE_LABEL[v.volunteer.vehicle].toLowerCase()}
+            </span>
           </span>
           <span>{ASSIGNMENT_STATUS[v.status].label}</span>
           {v.volunteer.phone && <CallLink phone={v.volunteer.phone} />}

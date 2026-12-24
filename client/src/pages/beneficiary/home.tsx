@@ -23,7 +23,7 @@ export function BeneficiaryHomePage() {
         </span>
         <span className="flex-1">
           <span className="font-display block text-2xl leading-tight sm:text-3xl">Ask for help</span>
-          <span lang="ur" className="urdu block text-xl text-white/85">
+          <span lang="ur" className="urdu mt-1 block w-fit text-xl text-white/85">
             مدد مانگیں
           </span>
         </span>

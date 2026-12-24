@@ -56,7 +56,7 @@ export function PageHeader({ title, description, actions, back }: { title: React
 /** A white sheet. Rows inside are separated by hairlines rather than boxed again. */
 export function Panel({ title, description, action, children, className, flush }: { title?: ReactNode; description?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; flush?: boolean }) {
   return (
-    <section className={cn('rounded-lg border border-line bg-surface', className)}>
+    <section className={cn('min-w-0 rounded-lg border border-line bg-surface', className)}>
       {(title || action) && (
         <div className={cn('flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 pt-4', flush ? 'pb-3' : 'pb-0')}>
           <div>
@@ -75,7 +75,7 @@ export function StatStrip({ items }: { items: { label: string; value: ReactNode;
   return (
     <dl className="grid grid-cols-2 overflow-hidden rounded-lg border border-line bg-line [gap:1px] md:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))]">
       {items.map((item) => (
-        <div key={item.label} className={cn('relative flex flex-col-reverse justify-end bg-surface px-4 py-3.5 sm:px-5 sm:py-4', item.to && 'hover:bg-paper')}>
+        <div key={item.label} className={cn('relative flex flex-col-reverse justify-end bg-surface px-4 py-3.5 sm:px-5 sm:py-4 max-md:[&:last-child:nth-child(odd)]:col-span-2', item.to && 'hover:bg-paper')}>
           {item.hint && <dd className="mt-1 text-xs text-ink-500">{item.hint}</dd>}
           <dt className="mt-1 text-sm text-ink-700">
             {item.to ? (
@@ -208,7 +208,7 @@ export function DataTable<T extends { id: string }>({ columns, rows, caption, on
   const primary = columns.find((c) => c.primary) ?? columns[0]!;
   return (
     <>
-      <div className="hidden overflow-x-auto rounded-lg border border-line bg-surface md:block">
+      <div className="relative hidden overflow-x-auto rounded-lg border border-line bg-surface md:block">
         <table className="w-full text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead>

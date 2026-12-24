@@ -109,7 +109,7 @@ export function AdminDonationsPage() {
                   { key: 'donor', header: 'Donor', cell: (d) => d.donor.name },
                   { key: 'ngo', header: 'NGO', cell: (d) => d.ngo?.name ?? <span className="text-ink-500">None yet</span> },
                   { key: 'area', header: 'Area', cell: (d) => d.pickup.area.name },
-                  { key: 'posted', header: 'Posted', cell: (d) => formatAgo(d.createdAt) },
+                  { key: 'posted', header: 'Posted', className: 'whitespace-nowrap', cell: (d) => formatAgo(d.createdAt) },
                   { key: 'status', header: 'Status', cell: (d) => <StatusChip meta={DONATION_STATUS[d.status]} /> },
                 ]}
               />
@@ -233,7 +233,7 @@ export function AdminRequestsPage() {
                   { key: 'people', header: 'People', cell: (r) => r.people },
                   { key: 'ngo', header: 'NGO', cell: (r) => r.ngo?.name ?? <span className="text-ink-500">None yet</span> },
                   { key: 'area', header: 'Area', cell: (r) => r.area.name },
-                  { key: 'asked', header: 'Asked', cell: (r) => formatAgo(r.createdAt) },
+                  { key: 'asked', header: 'Asked', className: 'whitespace-nowrap', cell: (r) => formatAgo(r.createdAt) },
                   { key: 'status', header: 'Status', cell: (r) => <StatusChip meta={REQUEST_STATUS[r.status]} /> },
                 ]}
               />

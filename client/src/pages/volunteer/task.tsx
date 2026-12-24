@@ -87,12 +87,12 @@ function Task({ task: t }: { task: AssignmentDTO }) {
           />
         </div>
         <div className="grid gap-5">
+          {active && <LocationSharing task={t} sharing={sharing} onChange={(on) => actions.setConsent.mutateAsync(on)} />}
           {(active || t.status === 'assigned') && (
             <Suspense fallback={<Skeleton className="h-72" />}>
               <DeliveryMap tasks={[onMap]} className="h-72" />
             </Suspense>
           )}
-          {active && <LocationSharing task={t} sharing={sharing} onChange={(on) => actions.setConsent.mutateAsync(on)} />}
           {(t.pickupProofs.length > 0 || t.deliveryProofs.length > 0) && (
             <Panel title="Your photos">
               <div className="grid grid-cols-2 gap-4">
@@ -269,7 +269,7 @@ function FailureDialog({ onReport }: { onReport: (v: { status: 'failed'; failure
 
 function Stop({ icon, title, name, address, area, phone, extra, url, done, hidden }: { icon: ReactNode; title: string; name: string | null; address: string | null; area: string; phone: string | null; extra: string | null; url: string | null; done: boolean; hidden: string }) {
   return (
-    <section className={cn('rounded-lg border border-line bg-surface p-5', done && 'opacity-75')}>
+    <section className={cn('rounded-lg border border-line p-5', done ? 'bg-paper' : 'bg-surface')}>
       <h2 className="flex items-center gap-2 font-bold [&_svg]:size-5 [&_svg]:text-brand-600">
         {icon} {title}
         {done && <span className="ml-auto text-sm font-semibold text-brand-700">Done</span>}

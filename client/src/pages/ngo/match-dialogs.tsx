@@ -15,13 +15,18 @@ import { errorMessage } from '@/lib/api';
 import { formatAgo } from '@/lib/format';
 
 /** Where the order comes from. The person choosing always decides. */
+const RANKED_BY: Record<MatchingResult['kind'], string> = {
+  requests: 'Ranked by category, distance, urgency and amount.',
+  volunteers: 'Ranked by area, current load and past deliveries.',
+  ngos: 'Ranked by area, category and rating.',
+};
 function SuggestionNote({ result }: { result: MatchingResult }) {
   if (!result.suggestions.length || !result.summary) return null;
   return (
     <p className="mb-4 flex items-start gap-2.5 rounded-md bg-brand-50 px-3.5 py-3 text-sm">
       {result.source === 'ai' ? <Sparkles className="mt-0.5 size-4 shrink-0 text-brand-700" aria-hidden /> : <Info className="mt-0.5 size-4 shrink-0 text-brand-700" aria-hidden />}
       <span>
-        {result.summary} <span className="text-ink-500">{result.source === 'ai' ? 'Suggested by AI.' : 'Ranked by category, distance, urgency and amount.'} You decide.</span>
+        {result.summary} <span className="text-ink-500">{result.source === 'ai' ? 'Suggested by AI.' : RANKED_BY[result.kind]} You decide.</span>
       </span>
     </p>
   );

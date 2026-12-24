@@ -183,7 +183,7 @@ export async function seedDemo(): Promise<void> {
 
   /* ---------- Pictures: drawn once, reused by several demo records */
   const pictures = new Map<PictureKind, StoredFile & { size: number }>();
-  for (const kind of ['boxes', 'pot', 'bread', 'fruit', 'grocery', 'blankets', 'handover', 'doorstep', 'document'] as PictureKind[]) {
+  for (const kind of ['boxes', 'pot', 'bread', 'fruit', 'grocery', 'blankets', 'handover', 'doorstep', 'doorstep_bag', 'document'] as PictureKind[]) {
     const art = await drawPicture(kind);
     pictures.set(kind, { ...(await saveFile(art.buffer, 'demo', 'webp')), size: art.buffer.length });
   }
@@ -200,7 +200,7 @@ export async function seedDemo(): Promise<void> {
 
   /* ---------- Small helpers that write complete records with believable times */
   const event = (e: Record<string, unknown>, by: UserDoc | null, at: Date, name?: string) =>
-    ActivityEvent.create({ ...e, actor: by?._id ?? null, actorName: name ?? by?.name ?? null, actorRole: by?.role ?? 'system', at });
+    ActivityEvent.create({ ...e, actor: by?._id ?? null, actorName: by?.role === 'beneficiary' ? null : (name ?? by?.name ?? null), actorRole: by?.role ?? 'system', at });
 
   interface RequestSpec {
     who: Home;
@@ -276,6 +276,7 @@ export async function seedDemo(): Promise<void> {
     bilal: { address: 'Noor Banquet Hall (demo), Plot 22, main road, PECHS Block 6', area: 'pechs', location: near('pechs', -0.003, 0.004) },
     hina: { address: 'Taaza Bakers (demo), Shop 3, Block H, North Nazimabad', area: 'north-nazimabad', location: near('north-nazimabad', 0.002, 0.005) },
   };
+  const pictureOf = new Map<string, PictureKind>();
   const addDonation = async (s: DonationSpec) => {
     const place = pickupPlaces[s.donor];
     const cooked = s.category === 'cooked-meals';
@@ -309,6 +310,7 @@ export async function seedDemo(): Promise<void> {
     });
     await doc.save(raw);
     await addPicture(s.picture, 'donation', u[s.donor]._id, doc._id, null, s.at);
+    pictureOf.set(String(doc._id), s.picture);
     const audience = ['donor', 'ngo', 'admin'];
     await event({ donation: doc._id, type: 'donation.created', message: `Donation posted: ${formatQuantity(s.amount, s.unit)}`, audience }, u[s.donor], s.at);
     if (s.ngo && accepted) await event({ donation: doc._id, type: 'donation.accepted', message: `Accepted by ${s.ngo.name}`, audience }, staff, accepted, s.ngo.name);
@@ -359,8 +361,10 @@ export async function seedDemo(): Promise<void> {
         times[status] = when;
         history.push({ status, at: when, by: status === 'assigned' ? staff._id : volunteer._id, note: null });
         await event({ ...base, assignment: assignmentId, type: `assignment.${status}`, message: messages[status], audience: ALL_PARTIES }, status === 'assigned' ? staff : volunteer, when, status === 'assigned' ? ngo.name : undefined);
-        if (status === 'picked_up') await addPicture('handover', 'pickup_proof', volunteer._id, d._id, assignmentId, when);
-        if (status === 'delivered') await addPicture('doorstep', 'delivery_proof', volunteer._id, d._id, assignmentId, when);
+        const shown = pictureOf.get(String(d._id)) ?? 'boxes';
+        const meal = shown === 'boxes' || shown === 'pot';
+        if (status === 'picked_up') await addPicture(meal ? 'handover' : shown, 'pickup_proof', volunteer._id, d._id, assignmentId, when);
+        if (status === 'delivered') await addPicture(meal ? 'doorstep' : 'doorstep_bag', 'delivery_proof', volunteer._id, d._id, assignmentId, when);
       }
       if (s.stage === 'failed') {
         const when = step(30);
@@ -431,12 +435,15 @@ export async function seedDemo(): Promise<void> {
     [5, 'bilal', 'Daal chawal', 'cooked-meals', 25, 'boxes', 'freshly_prepared', 'boxes', 'shazia', 'fatima', 5, 'h'],
     [2, 'hina', 'Milk and juice packs', 'dairy-drinks', 16, 'litres', 'refrigerated', 'grocery', 'naseem', 'usman', 5, 'b'],
   ];
+  /** Links the problem reports below to the deliveries they are about. */
+  const about = new Map<string, { donation: Id; request: Id }>();
   for (const [days, donor, title, category, amount, unit, condition, picture, who, volunteer, rating, org] of past) {
     const ngo = org === 'h' ? harbour : blueDoor;
     const at = ago(days * 24 + 4);
     const r = await addRequest({ who, category, items: title, amount, unit, status: 'approved', ngo: ngo!, at: new Date(at.getTime() - 20 * HOUR) });
     const d = await addDonation({ donor, title, category, amount, unit, condition, picture, at, safeFor: category === 'cooked-meals' ? 6 : category === 'clothing-bedding' ? null : 72, pickupWithin: 4, ngo: ngo! });
     await deliver(d, r, { amount, stage: 'completed', volunteer, rating });
+    about.set(`${donor}/${title}`, { donation: d._id, request: r._id });
   }
   await addDonation({ donor: 'hina', title: 'Cream cakes', category: 'bakery', amount: 12, unit: 'boxes', condition: 'refrigerated', picture: 'bread', at: ago(24 * 9), safeFor: 6, pickupWithin: 5, closed: { status: 'expired', reason: 'The pickup time passed before an NGO could collect it.', after: 5 } });
   await addDonation({ donor: 'bilal', title: 'Mixed salad trays', category: 'cooked-meals', amount: 8, unit: 'trays', condition: 'refrigerated', picture: 'boxes', at: ago(24 * 6), safeFor: 4, pickupWithin: 3, closed: { status: 'cancelled', reason: 'The event was postponed.', after: 1 } });
@@ -484,8 +491,8 @@ export async function seedDemo(): Promise<void> {
 
   /* ---------- Complaints, notifications and the first audit entry */
   await Complaint.insertMany([
-    { code: publicCode('C'), raisedBy: u.imran._id, raisedRole: 'beneficiary', type: 'missing_items', subject: 'Two packs were missing', description: 'We received 18 packs but the message said 20.', ngo: blueDoor!._id, status: 'open', isDemo: true, createdAt: ago(30) },
-    { code: publicCode('C'), raisedBy: u.bilal._id, raisedRole: 'donor', type: 'delivery_problem', subject: 'Volunteer came to the front gate', description: 'The kitchen gate is easier for loading large pots.', ngo: harbour!._id, status: 'resolved', resolution: 'Pickup instructions were added to the donation form, and the volunteer was informed.', handledBy: u.admin._id, resolvedAt: ago(24 * 10), isDemo: true, createdAt: ago(24 * 11) },
+    { code: publicCode('C'), raisedBy: u.imran._id, raisedRole: 'beneficiary', type: 'missing_items', subject: 'Two packs were missing', description: 'We received 18 packs but the message said 20.', ...about.get('hina/Sandwich packs'), ngo: blueDoor!._id, status: 'open', isDemo: true, createdAt: ago(30) },
+    { code: publicCode('C'), raisedBy: u.bilal._id, raisedRole: 'donor', type: 'delivery_problem', subject: 'Volunteer came to the front gate', description: 'The kitchen gate is easier for loading large pots.', donation: about.get('bilal/Chicken biryani')!.donation, ngo: harbour!._id, status: 'resolved', resolution: 'Pickup instructions were added to the donation form, and the volunteer was informed.', handledBy: u.admin._id, resolvedAt: ago(24 * 10), isDemo: true, createdAt: ago(24 * 11) },
   ]);
   const note = (to: Person, type: string, title: string, body: string, link: string, hours: number, read = false) => ({ user: u[to]._id, type, title, body, link, createdAt: ago(hours), readAt: read ? ago(hours / 2) : null });
   await Notification.insertMany([

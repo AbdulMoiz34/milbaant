@@ -58,7 +58,7 @@ function Tiles() {
         eventHandlers={events}
       />
       {failed > 3 && !loaded && (
-        <div className="pointer-events-none absolute inset-x-0 top-2 z-[500] mx-auto w-fit rounded-md bg-surface/95 px-3 py-1.5 text-xs font-semibold text-ink-700 shadow-sm">Map pictures cannot be loaded. Pins and addresses still work.</div>
+        <div className="pointer-events-none absolute inset-x-14 top-2.5 z-[500] mx-auto w-fit rounded-md bg-surface/95 px-3 py-1.5 text-center text-xs font-semibold text-ink-700 shadow-sm">Map pictures cannot be loaded. Pins and addresses still work.</div>
       )}
     </>
   );

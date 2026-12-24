@@ -74,7 +74,6 @@ export function HeroTiffin({ className }: { className?: string }) {
             key={t.who}
             type="button"
             aria-pressed={open === i}
-            aria-label={`${t.who}, ${t.when}: ${t.what}`}
             onClick={() => setOpen(i)}
             onMouseEnter={() => setOpen(i)}
             onFocus={() => setOpen(i)}
@@ -82,6 +81,7 @@ export function HeroTiffin({ className }: { className?: string }) {
             className={cn('absolute left-0 w-full -translate-y-1/2 rounded-md py-1 pl-3 text-left transition-colors before:absolute before:-inset-y-4 before:right-full before:w-[190%]', open === i ? 'text-white' : 'text-white/70 hover:text-white')}
             style={{ top: `${((tierTop + i * step + 46) / 596) * 100}%` }}
           >
+            <span className="sr-only">{t.who}: </span>
             <span className="font-figure block text-sm leading-tight sm:text-base">{t.when}</span>
             <span className="block text-sm leading-snug sm:text-base sm:leading-snug">{t.what}</span>
           </button>

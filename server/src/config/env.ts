@@ -87,13 +87,17 @@ if (isProduction) {
   if (problems.length) throw new Error(`Cannot start in production:\n  ${problems.join('\n  ')}`);
 }
 
+const clientOrigins = raw.CLIENT_URL.split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean);
+
 export const env = {
   ...raw,
   isProduction,
   isTest: raw.NODE_ENV === 'test',
   demoMode: raw.DEMO_MODE ? raw.DEMO_MODE === 'true' || raw.DEMO_MODE === '1' : raw.NODE_ENV === 'development',
   jwtSecret: raw.JWT_SECRET ?? developmentSecret(),
-  clientOrigins: raw.CLIENT_URL.split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean),
+  clientOrigins,
+  /** Whether people reach the app over HTTPS. Decides how strict cookies and security headers can be. */
+  https: clientOrigins.length > 0 && clientOrigins.every((o) => o.startsWith('https://')),
   aiEnabled: Boolean(raw.GEMINI_API_KEY),
 };
 

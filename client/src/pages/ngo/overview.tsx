@@ -46,8 +46,8 @@ export function NgoOverviewPage() {
               </Panel>
               <dl className="divide-y divide-line rounded-lg border border-line bg-surface">
                 <Figure to="/ngo/requests" value={o.requests.open} label="Open requests in your areas" note={o.requests.mine ? `${o.requests.mine} more with you, in review or approved` : undefined} />
-                <Figure to="/ngo/deliveries" value={o.activeDeliveries} label="Deliveries on the way" />
-                <Figure to="/ngo/volunteers" value={o.volunteers.available} label={`Volunteers available, of ${o.volunteers.total}`} note={o.volunteers.pending ? `${plural(o.volunteers.pending, 'applicant')} waiting for you` : undefined} />
+                <Figure to="/ngo/deliveries" value={o.activeDeliveries} label={o.activeDeliveries === 1 ? 'Active delivery' : 'Active deliveries'} />
+                <Figure to="/ngo/volunteers" value={o.volunteers.available} label={o.volunteers.available === 1 ? 'Volunteer available now' : 'Volunteers available now'} note={[`${o.volunteers.total} verified in your team`, ...(o.volunteers.pending ? [`${plural(o.volunteers.pending, 'applicant')} waiting for you`] : [])].join(', ')} />
               </dl>
             </div>
             <section>
@@ -94,7 +94,7 @@ function Figure({ to, value, label, note }: { to: string; value: number; label: 
 /** The seven stages of an NGO's work, each a link to the donations in it. */
 function Pipeline({ pipeline }: { pipeline: NgoOverview['pipeline'] }) {
   return (
-    <nav aria-label="Donations by stage" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+    <nav aria-label="Donations by stage" className="relative -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
       <ol className="flex min-w-max overflow-hidden rounded-lg border border-line bg-surface lg:min-w-0">
         {PIPELINE_STAGES.map((stage, i) => {
           const count = pipeline[stage];

@@ -41,7 +41,7 @@ export function VolunteerHomePage() {
                 aria-checked={current === a}
                 disabled={availability.isPending}
                 onClick={() => current !== a && availability.mutate(a)}
-                className={cn('flex min-h-12 items-center justify-center gap-2 rounded-md font-semibold text-white/85 hover:text-white', current === a && (a === 'available' ? 'bg-brand-500 !text-brand-950' : a === 'busy' ? 'bg-accent-500 !text-brand-950' : 'bg-paper !text-ink-900'))}
+                className={cn('flex min-h-12 items-center justify-center gap-2 rounded-md font-semibold text-white/85 hover:text-white', current === a && (a === 'available' ? 'bg-brand-300 !text-brand-950' : a === 'busy' ? 'bg-accent-500 !text-brand-950' : 'bg-paper !text-ink-900'))}
               >
                 {AVAILABILITY[a].label}
               </button>

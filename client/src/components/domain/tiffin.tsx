@@ -12,11 +12,12 @@ const WORDS: Record<TierState, string> = { done: 'done', active: 'now', todo: 't
 /**
  * The tiffin carrier: four tiers for the four pairs of hands food passes through.
  * It is the logo and also the progress sign on every donation. Tiers fill from the top.
+ * An empty title marks it as decoration.
  */
 export function Tiffin({ tiers, className, title }: { tiers: Tiers; className?: string; title?: string }) {
   const label = title ?? TIER_LABELS.map((n, i) => `${n}: ${WORDS[tiers[i]!]}`).join(', ');
   return (
-    <svg viewBox="0 0 28 34" role="img" aria-label={label} className={cn('h-9 w-auto shrink-0', className)}>
+    <svg viewBox="0 0 28 34" {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })} className={cn('h-9 w-auto shrink-0', className)}>
       <path d="M8.5 9V7a5.5 5.5 0 0 1 11 0v2" fill="none" stroke="var(--color-steel-400)" strokeWidth="2" strokeLinecap="round" />
       {tiers.map((state, i) => (
         <rect key={i} x="3" y={9.5 + i * 6} width="22" height="5" rx="1.6" fill={FILL[state]} />

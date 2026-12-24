@@ -17,7 +17,7 @@ export function RolesPage() {
     <>
       <title>Roles</title>
       <PageHeader title="Roles" description="What each role may do. The server checks this on every request, so hiding a button is never the only protection." />
-      <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+      <div role="region" aria-label="Permissions by role" tabIndex={0} className="relative overflow-x-auto rounded-lg border border-line bg-surface">
         <table className="w-full min-w-[44rem] text-sm">
           <caption className="sr-only">Permissions by role</caption>
           <thead>

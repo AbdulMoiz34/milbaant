@@ -43,6 +43,11 @@ describe('household privacy', () => {
     await x.home.agent.get(proof.url).expect(200);
     await x.donor.agent.get(proof.url).expect(404);
     await request(app).get(proof.url).expect(401);
+    // Confirming adds an event written by the household. It must not name them either.
+    await x.home.agent.post(`/api/delivery/${x.assignment.id}/confirm`).send({ allGood: true }).expect(204);
+    const done = JSON.stringify(await detail(x.donor.agent, x.donation.id));
+    expect(done).toContain('receipt.confirmed');
+    for (const secret of [...SECRETS, x.home.me.name, x.wish.id, x.home.me.id]) expect(done).not.toContain(secret);
   });
 
   it('shows NGOs only area-level facts until they take a request', async () => {
@@ -51,7 +56,11 @@ describe('household privacy', () => {
     const list = (await ngo.agent.get('/api/requests?scope=open').expect(200)).body.items as RequestDTO[];
     const row = list.find((r) => r.id === wish.id)!;
     expect(row.private).toBeNull();
-    for (const secret of [...SECRETS, home.me.name]) expect(JSON.stringify(row)).not.toContain(secret);
+    const page = (await ngo.agent.get(`/api/requests/${wish.id}`).expect(200)).text;
+    for (const secret of [...SECRETS, home.me.name, home.me.id]) {
+      expect(JSON.stringify(row)).not.toContain(secret);
+      expect(page).not.toContain(secret);
+    }
     await ngo.agent.patch(`/api/requests/${wish.id}/status`).send({ status: 'in_review' }).expect(200);
     expect(((await ngo.agent.get(`/api/requests/${wish.id}`)).body as RequestDTO).private?.address).toBe('House 7, Secret Street');
     await other.agent.get(`/api/requests/${wish.id}`).expect(404);

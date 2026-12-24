@@ -28,6 +28,7 @@ async function main() {
     logger.info(`API ready on http://localhost:${env.PORT}`);
     logger.info(`AI: ${env.aiEnabled ? env.GEMINI_MODEL : 'built-in parser and rules'} | Storage: ${env.STORAGE_PROVIDER} | Demo data: ${env.demoMode ? 'on' : 'off'}`);
   });
+  if (env.isProduction && !env.https) logger.warn('CLIENT_URL does not start with https://. Voice input, location sharing and secure cookies need HTTPS once this is online.');
   startScheduler();
 
   let stopping = false;

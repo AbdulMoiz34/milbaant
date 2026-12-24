@@ -110,7 +110,7 @@ function Overview({ data: o }: { data: AdminOverview }) {
 
 function Pending({ to, value, label }: { to: string; value: number; label: string }) {
   return (
-    <div className="relative flex flex-col-reverse border-line px-5 py-3.5 not-first:border-l hover:bg-paper max-lg:nth-3:border-l-0 max-lg:nth-[n+3]:border-t">
+    <div className="relative flex flex-col-reverse justify-end border-line px-5 py-3.5 not-first:border-l hover:bg-paper max-lg:nth-3:border-l-0 max-lg:nth-[n+3]:border-t">
       <dt className="text-sm">
         <Link to={to} className="text-ink-700 after:absolute after:inset-0">
           {label}
@@ -123,6 +123,8 @@ function Pending({ to, value, label }: { to: string; value: number; label: strin
 
 const TONE: Record<InsightsResult['points'][number]['tone'], string> = { good: 'bg-brand-600', watch: 'bg-accent-500', act: 'bg-danger-600' };
 const TONE_WORD: Record<InsightsResult['points'][number]['tone'], string> = { good: 'Going well', watch: 'Keep an eye on', act: 'Act now' };
+
+const TONE_ORDER: InsightsResult['points'][number]['tone'][] = ['act', 'watch', 'good'];
 
 function Insights() {
   const insights = useInsights();
@@ -137,7 +139,7 @@ function Insights() {
         <>
           <p className="mt-2 text-white/90">{i.summary}</p>
           <ul className="mt-4 grid gap-3.5">
-            {i.points.map((p) => (
+            {[...i.points].sort((a, b) => TONE_ORDER.indexOf(a.tone) - TONE_ORDER.indexOf(b.tone)).map((p) => (
               <li key={p.title} className="grid grid-cols-[.75rem_1fr] gap-3">
                 <span aria-hidden className={cn('mt-1.5 size-3 rounded-full ring-2 ring-white/25', TONE[p.tone])} />
                 <span>

@@ -213,9 +213,11 @@ function Detail({ donation: d }: { donation: DonationDetailDTO }) {
                 </Button>
               </section>
             )}
-            {mine && !closed && d.allocations.filter((a) => a.status === 'allocated').map((a) => (
+            {mine && !closed && d.allocations.filter((a) => a.status === 'allocated' || a.status === 'failed').map((a) => (
               <section key={a.id} className="grid gap-3 rounded-lg border border-line bg-surface p-5">
-                <p className="font-bold">Next: choose a volunteer for the {a.household.label.toLowerCase()}</p>
+                <p className="font-bold">
+                  Next: {a.status === 'failed' ? 'choose someone else' : 'choose a volunteer'} for the {a.household.label.toLowerCase()}
+                </p>
                 <Button size="lg" onClick={() => setAssigning(a)}>
                   Choose a volunteer
                 </Button>
