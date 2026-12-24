@@ -37,7 +37,7 @@ export function RequestSteps({ status, times = {} }: { status: RequestStatus; ti
               {i < REQUEST_FLOW.length - 1 && <span className={cn('absolute top-8 bottom-0 w-1 rounded-full', done ? 'bg-brand-600' : 'bg-steel-200')} />}
               <span className={cn('relative grid size-8 place-items-center rounded-full [&_svg]:size-4.5', done ? 'bg-brand-600 text-white' : current ? 'bg-accent-500 text-brand-950' : 'bg-steel-200 text-ink-500')}>{done ? <Check strokeWidth={3} /> : <span className="font-figure text-sm">{i + 1}</span>}</span>
             </span>
-            <div className={cn('min-h-14 pt-0.5', i < REQUEST_FLOW.length - 1 ? 'pb-4' : '', !done && !current && 'text-ink-500')}>
+            <div className={cn('-mt-1.5 min-h-14', i < REQUEST_FLOW.length - 1 ? 'pb-4' : '', !done && !current && 'text-ink-500')}>
               <p className={cn('flex flex-wrap items-baseline gap-x-3', current ? 'text-lg font-bold' : 'font-semibold')}>
                 {REQUEST_STATUS[s].label}
                 <span lang="ur" className="urdu text-[0.95em] font-normal">
@@ -72,7 +72,7 @@ export function ConfirmReceipt({ assignmentId, what }: { assignmentId: string; w
     <section className="grid gap-4 rounded-xl border-2 border-accent-500 bg-accent-50 p-5 sm:p-6">
       <div>
         <h2 className="text-xl font-bold">Did everything arrive?</h2>
-        <p lang="ur" className="urdu mt-1 w-fit text-lg text-ink-700">
+        <p lang="ur" className="urdu mt-2 w-fit text-lg text-ink-700">
           کیا سب کچھ مل گیا؟
         </p>
         <p className="mt-1 text-ink-700">{what}</p>

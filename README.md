@@ -9,6 +9,8 @@ A donor says what they have. A verified NGO accepts it and matches it with a hou
 | ![Landing page](docs/images/landing.webp) | ![Donating by voice](docs/images/donate-voice.webp) |
 | ![An NGO decides about a donation](docs/images/ngo-donation.webp) | ![Admin overview](docs/images/admin-overview.webp) |
 
+<img src="docs/images/volunteer-phone.webp" alt="A volunteer accepts a delivery on a phone" width="260"> <img src="docs/images/household-phone.webp" alt="A household confirms a delivery on a phone" width="260">
+
 "Milbaant" is a working name. Change it in one place: `shared/src/brand.ts`.
 
 ## Run it

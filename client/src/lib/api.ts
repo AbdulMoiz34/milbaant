@@ -41,14 +41,18 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   }
   if (response.status === 204) return undefined as T;
   const text = await response.text();
-  let data: unknown = null;
+  let data: unknown;
   try {
     data = text ? JSON.parse(text) : null;
   } catch {
-    throw new ApiError(response.status, 'bad_response', 'The server is starting or unavailable. Try again in a moment.');
+    data = undefined;
+  }
+  const error = (data as ApiErrorBody | null | undefined)?.error;
+  // Our own errors always explain themselves. Anything else comes from a proxy in front of a server that is not up.
+  if (data === undefined || (response.status >= 500 && !error)) {
+    throw new ApiError(response.status, 'bad_response', 'The server is starting or unavailable.');
   }
   if (!response.ok) {
-    const error = (data as ApiErrorBody | null)?.error;
     throw new ApiError(response.status, error?.code ?? 'error', error?.message ?? 'Something went wrong. Try again.', error?.fields);
   }
   return data as T;

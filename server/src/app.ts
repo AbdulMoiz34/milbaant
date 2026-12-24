@@ -34,7 +34,7 @@ export function createApp(): Express {
           upgradeInsecureRequests: env.https ? [] : null,
         },
       },
-      strictTransportSecurity: env.https,
+      strictTransportSecurity: env.https ? { maxAge: 31_536_000, includeSubDomains: false } : false,
       // OpenStreetMap refuses map tiles when the browser does not say which site is asking.
       referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
       crossOriginResourcePolicy: { policy: 'cross-origin' },
