@@ -64,7 +64,6 @@ const areaSchema = new Schema<ServiceAreaDoc>(
   { timestamps: true, collection: 'serviceAreas' },
 );
 areaSchema.index({ slug: 1 }, { unique: true });
-areaSchema.index({ center: '2dsphere' });
 export const ServiceArea = model<ServiceAreaDoc>('ServiceArea', areaSchema);
 
 export interface PlatformSettingDoc extends PlatformSettings, Stamped {

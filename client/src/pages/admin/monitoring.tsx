@@ -1,18 +1,18 @@
 import { HandHeart, Lock, PackageSearch } from 'lucide-react';
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router';
-import { ACTIVE_DONATION_STATUSES, DONATION_STATUS, DONATION_STATUSES, REQUEST_STATUS, REQUEST_STATUSES, formatQuantity, type DonationDTO, type RequestDTO } from '@milbaant/shared';
+import { ACTIVE_DONATION_STATUSES, DONATION_STATUS, DONATION_STATUSES, REQUEST_STATUS, REQUEST_STATUSES, formatQuantity, type DonationDTO, type RequestDTO, type RequestDetailDTO } from '@milbaant/shared';
 import { DeliveriesBoard } from '@/components/domain/deliveries-board';
 import { DonationView } from '@/components/domain/donation-view';
 import { HouseholdFacts, RequestView } from '@/components/domain/request-view';
 import { Button } from '@/components/ui/button';
-import { DataTable, DemoTag, EmptyState, Notice, PageHeader, PageSkeleton, Pagination, QueryView, StatusChip } from '@/components/ui/display';
+import { DataTable, DemoTag, EmptyState, PageHeader, PageSkeleton, Pagination, QueryView, StatusChip } from '@/components/ui/display';
 import { Input, Select } from '@/components/ui/form';
 import { ConfirmButton } from '@/components/ui/overlay';
 import { useOpenContact } from '@/features/admin';
 import { useDonation, useDonationActions, useDonations } from '@/features/donations';
 import { useMeta } from '@/features/meta';
 import { useNgos } from '@/features/organisations';
-import { useRequest, useRequests } from '@/features/requests';
+import { useRequest, useRequestStatus, useRequests } from '@/features/requests';
 import { formatAgo } from '@/lib/format';
 import { useSearchText } from '@/lib/search';
 
@@ -258,10 +258,35 @@ export function AdminRequestPage() {
           request={r}
           backTo="/admin/requests"
           household={<ContactGate requestId={r.id} area={r.area.name} />}
-          {...(['submitted', 'in_review'].includes(r.status) ? { next: <Notice title={r.ngo ? `${r.ngo.name} is reviewing this` : 'No NGO has taken this yet'}>NGOs approve requests, because they visit and know the households in their area.</Notice> } : {})}
+          {...(['submitted', 'in_review', 'approved'].includes(r.status) ? { next: <RequestOversight request={r} /> } : {})}
         />
       )}
     </QueryView>
+  );
+}
+
+function RequestOversight({ request: r }: { request: RequestDetailDTO }) {
+  const status = useRequestStatus(r.id);
+  const where = { submitted: 'No NGO has taken this yet', in_review: `${r.ngo?.name ?? 'An NGO'} is reviewing this`, approved: `${r.ngo?.name ?? 'The NGO'} is looking for a donation` }[r.status as 'submitted' | 'in_review' | 'approved'];
+  return (
+    <section className="grid gap-3 rounded-lg border border-line bg-surface p-5">
+      <p className="font-bold">{where}</p>
+      <p className="text-sm text-ink-700">NGOs review requests, because they know the households in their area. Cancel one only when something is wrong with it.</p>
+      <ConfirmButton
+        trigger={
+          <Button variant="danger" className="justify-self-start">
+            Cancel request
+          </Button>
+        }
+        title="Cancel this request?"
+        description="The household and the NGO are told, together with your reason."
+        action="Cancel request"
+        cancelLabel="Keep it"
+        variant="danger"
+        reason={{ label: 'Reason, shown to the household' }}
+        onConfirm={(note) => status.mutateAsync({ status: 'cancelled', note })}
+      />
+    </section>
   );
 }
 

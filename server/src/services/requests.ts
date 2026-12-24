@@ -34,7 +34,7 @@ import {
   type VolunteerProfileDoc,
 } from '../models';
 import { rooms } from '../realtime/socket';
-import { conflict, forbidden, notFound } from '../utils/errors';
+import { badRequest, conflict, forbidden, notFound } from '../utils/errors';
 import { escapeRegex, iso, publicCode, round2, same, toPoint } from '../utils/misc';
 import { activeArea, activeCategory } from './catalog';
 import { ngoMemberIds, verifiedNgosFor } from './people';
@@ -224,6 +224,7 @@ export async function setRequestStatus(actor: Actor, id: string, status: ReviewS
 
   if (status === 'cancelled') {
     if (access !== 'owner' && access !== 'admin') throw forbidden('Only the person who made the request can cancel it');
+    if (access === 'admin' && !note) throw badRequest('Give a reason', { note: 'The household reads this' });
   } else if (actor.user.role !== 'ngo') {
     throw forbidden('Only an NGO can review requests');
   }
@@ -266,8 +267,9 @@ export async function setRequestStatus(actor: Actor, id: string, status: ReviewS
       await fx.notify([r.beneficiary], { type: 'request.rejected', title: 'Your request was not approved', body: note ?? '', link });
     } else if (status === 'in_review') {
       await fx.notify([r.beneficiary], { type: 'request.in_review', title: 'An NGO is reviewing your request', body: `${by} may call you to confirm details.`, link });
-    } else if (status === 'cancelled' && r.ngo) {
-      await fx.notify(await ngoMemberIds(r.ngo), { type: 'request.cancelled', title: `Request ${r.code} was cancelled`, body: note ?? 'The household no longer needs it.', link: `/ngo/requests/${id}` });
+    } else if (status === 'cancelled') {
+      if (access === 'admin') await fx.notify([r.beneficiary], { type: 'request.cancelled', title: 'Your request was cancelled', body: note ?? '', link });
+      if (r.ngo) await fx.notify(await ngoMemberIds(r.ngo), { type: 'request.cancelled', title: `Request ${r.code} was cancelled`, body: note ?? 'The household no longer needs it.', link: `/ngo/requests/${id}` });
     }
     fx.requestChanged(r, true);
     return r;

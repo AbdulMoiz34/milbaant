@@ -136,7 +136,6 @@ const ngoSchema = new Schema<NgoProfileDoc>(
 ngoSchema.index({ registrationNumber: 1 }, { unique: true, collation: { locale: 'en', strength: 2 } });
 ngoSchema.index({ 'members.user': 1 }, { unique: true });
 ngoSchema.index({ verificationStatus: 1, serviceAreas: 1 });
-ngoSchema.index({ location: '2dsphere' });
 export const NgoProfile = model<NgoProfileDoc>('NgoProfile', ngoSchema);
 
 export interface VolunteerProfileDoc extends Stamped {

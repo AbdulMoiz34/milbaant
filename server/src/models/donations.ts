@@ -141,7 +141,6 @@ donationSchema.index({ status: 1, 'pickup.area': 1, 'pickup.windowEnd': 1 });
 donationSchema.index({ status: 1, safeUntil: 1 });
 donationSchema.index({ category: 1, status: 1 });
 donationSchema.index({ createdAt: -1 });
-donationSchema.index({ 'pickup.location': '2dsphere' });
 export const Donation = model<DonationDoc>('Donation', donationSchema);
 
 export type ImageKind = 'donation' | 'pickup_proof' | 'delivery_proof';

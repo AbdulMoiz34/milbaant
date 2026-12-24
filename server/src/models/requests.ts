@@ -63,5 +63,4 @@ requestSchema.index({ code: 1 }, { unique: true });
 requestSchema.index({ beneficiary: 1, createdAt: -1 });
 requestSchema.index({ status: 1, area: 1, createdAt: 1 });
 requestSchema.index({ ngo: 1, status: 1, updatedAt: -1 });
-requestSchema.index({ location: '2dsphere' });
 export const BeneficiaryRequest = model<BeneficiaryRequestDoc>('BeneficiaryRequest', requestSchema);

@@ -230,6 +230,21 @@ describe('when things go wrong', () => {
     expect(await Notification.countDocuments({ user: x.volunteer.me.id, type: 'assignment.reminder' })).toBe(1);
   });
 
+  it('lets an admin cancel a request only with a reason the household can read', async () => {
+    const [admin, ngo, home] = [await adminAgent(), await verifiedNgo(), await join('beneficiary')];
+    const { id } = (await home.agent.post('/api/requests').send(requestBody()).expect(201)).body as { id: string };
+    await ngo.agent.patch(`/api/requests/${id}/status`).send({ status: 'in_review' }).expect(200);
+    await admin.patch(`/api/requests/${id}/status`).send({ status: 'approved' }).expect(403);
+    await admin.patch(`/api/requests/${id}/status`).send({ status: 'cancelled' }).expect(400);
+    await admin.patch(`/api/requests/${id}/status`).send({ status: 'cancelled', note: 'Sent twice by mistake' }).expect(200);
+    const seen = (await home.agent.get(`/api/requests/${id}`).expect(200)).body as { status: string; decisionNote: string };
+    expect(seen).toMatchObject({ status: 'cancelled', decisionNote: 'Sent twice by mistake' });
+    for (const agent of [home.agent, ngo.agent]) {
+      const { items } = (await agent.get('/api/notifications').expect(200)).body as { items: { type: string; body: string }[] };
+      expect(items.find((n) => n.type === 'request.cancelled')?.body).toBe('Sent twice by mistake');
+    }
+  });
+
   it('gives a donation back to other NGOs', async () => {
     const [donor, ngo, other] = [await join('donor'), await verifiedNgo(), await verifiedNgo()];
     const donation = (await donor.agent.post('/api/donations').send(donationBody()).expect(201)).body as { id: string };

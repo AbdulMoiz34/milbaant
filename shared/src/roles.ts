@@ -22,7 +22,7 @@ export const PERMISSIONS = {
   'donation:edit-own': { label: 'Edit or cancel own donation', roles: ['donor'] },
   'donation:review': { label: 'Review, accept or decline donations', roles: ['ngo'], verified: true },
   'donation:monitor': { label: 'See every donation', roles: ['admin'] },
-  'donation:override': { label: 'Cancel any donation', roles: ['admin'] },
+  'donation:override': { label: 'Cancel any donation or request', roles: ['admin'] },
   'request:create': { label: 'Ask for food or essentials', roles: ['beneficiary'] },
   'request:review': { label: 'Review and approve household requests', roles: ['ngo'], verified: true },
   'request:contact': { label: "Open a household's contact details (always recorded)", roles: ['admin'] },
