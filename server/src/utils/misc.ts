@@ -3,7 +3,6 @@ import { Types } from 'mongoose';
 import type { LatLng } from '@milbaant/shared';
 
 export type Id = Types.ObjectId;
-export const id = (v: unknown): string => String(v);
 export const oid = (v: string | Types.ObjectId): Types.ObjectId => (typeof v === 'string' ? new Types.ObjectId(v) : v);
 export const same = (a: unknown, b: unknown): boolean => a != null && b != null && String(a) === String(b);
 

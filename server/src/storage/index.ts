@@ -7,7 +7,7 @@ import { v2 as cloudinary } from 'cloudinary';
 import { UPLOAD_DIR, env } from '../config/env';
 import { notFound } from '../utils/errors';
 
-export type ProviderName = 'local' | 'cloudinary';
+type ProviderName = 'local' | 'cloudinary';
 export interface StoredFile {
   provider: ProviderName;
   key: string;

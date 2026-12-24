@@ -90,7 +90,7 @@ The full list with explanations is in [`.env.example`](.env.example). An admin c
 | `npm run build` | Finished web app in `client/dist`, finished server in `server/dist` |
 | `npm start` | Runs the finished build on port 4000. One server delivers both the app and the API |
 | `npm test` | Unit tests for the parser and API tests against a real MongoDB |
-| `npm run test:e2e` | Builds the app and tests it in a real browser with a temporary database |
+| `npm run test:e2e` | Builds the app and tests it in a real browser with a temporary database, in about six minutes. Uses Google Chrome, or run `npx playwright install chromium` once. `E2E_ONLY=demo npm run test:e2e` runs only the demonstration |
 | `npm run typecheck`, `npm run lint` | Static checks |
 | `npm run seed`, `npm run seed:reset` | Load the demo data, or start it again |
 

@@ -16,7 +16,7 @@ function findServerRoot(): string {
   return process.cwd();
 }
 
-export const SERVER_ROOT = findServerRoot();
+const SERVER_ROOT = findServerRoot();
 export const REPO_ROOT = path.dirname(SERVER_ROOT);
 export const DATA_DIR = path.join(SERVER_ROOT, '.data');
 /** True for "npm start", false while developing with "npm run dev". */

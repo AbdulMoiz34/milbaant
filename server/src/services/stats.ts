@@ -5,7 +5,6 @@ import {
   ACTIVE_DONATION_STATUSES,
   BRAND,
   DONATION_STATUSES,
-  FAILURE_REASON_LABEL,
   type AdminOverview,
   type AdminReport,
   type DonationStatus,
@@ -363,4 +362,3 @@ export async function adminReport(from: Date, to: Date): Promise<AdminReport> {
     })),
   };
 }
-export const failureLabel = (r: FailureReason) => FAILURE_REASON_LABEL[r];

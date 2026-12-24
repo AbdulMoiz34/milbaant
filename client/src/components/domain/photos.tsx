@@ -8,7 +8,7 @@ import { errorMessage, mediaUrl } from '@/lib/api';
 import { cn } from '@/lib/cn';
 
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-export function checkPhotos(files: File[], room: number, maxMb: number): { ok: File[]; problem: string | null } {
+function checkPhotos(files: File[], room: number, maxMb: number): { ok: File[]; problem: string | null } {
   const ok: File[] = [];
   let problem: string | null = null;
   for (const f of files) {

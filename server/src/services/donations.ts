@@ -483,7 +483,7 @@ export async function syncDonation(fx: Effects, donationId: Id): Promise<Donatio
 /* ------------------------------------------------------------------ Ending a donation early */
 
 /** Frees households and volunteers for every delivery that has not been picked up yet. */
-export async function unwindDeliveries(fx: Effects, d: DonationDoc, reason: string): Promise<void> {
+async function unwindDeliveries(fx: Effects, d: DonationDoc, reason: string): Promise<void> {
   const allocations = await Allocation.find({ donation: d._id, status: { $in: ['allocated', 'assigned', 'failed'] } }).lean<AllocationDoc[]>();
   for (const a of allocations) {
     const assignment = await VolunteerAssignment.findOneAndUpdate(

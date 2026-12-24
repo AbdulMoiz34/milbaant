@@ -48,7 +48,7 @@ export function zonedTime(y: number, m: number, d: number, h: number, min: numbe
   return new Date(second);
 }
 
-export function clockLabel(date: Date, timeZone: string): string {
+function clockLabel(date: Date, timeZone: string): string {
   return new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit' }).format(date);
 }
 
@@ -64,7 +64,7 @@ export interface ClockHit {
   meridiem: Meridiem | null;
   range?: 'start' | 'end';
 }
-export interface MomentHit {
+interface MomentHit {
   kind: 'moment';
   start: number;
   end: number;

@@ -3,7 +3,7 @@ import { formatAgo } from '@/lib/format';
 import { MapView, type MapPin } from './map';
 
 /** Pins for deliveries. A volunteer pin exists only when that person has shared a real position. */
-export function deliveryPins(tasks: AssignmentDTO[], linkTo?: (t: AssignmentDTO) => string): MapPin[] {
+function deliveryPins(tasks: AssignmentDTO[], linkTo?: (t: AssignmentDTO) => string): MapPin[] {
   return tasks.flatMap((t) => {
     const popup = (title: string, text: string) => (
       <>

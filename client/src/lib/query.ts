@@ -13,7 +13,7 @@ export const queryClient = new QueryClient({
 });
 
 /** Everything that can change when a donation, request or delivery moves on. */
-export const WORKFLOW_KEYS = ['donations', 'donation', 'requests', 'request', 'assignments', 'assignment', 'dashboard', 'volunteers', 'matching'];
+const WORKFLOW_KEYS = ['donations', 'donation', 'requests', 'request', 'assignments', 'assignment', 'dashboard', 'volunteers', 'matching'];
 
 interface ActionOptions<TResult> {
   success?: string | ((result: TResult) => string);

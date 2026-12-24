@@ -17,7 +17,6 @@ export const unauthorized = (message = 'Sign in to continue') => new AppError(40
 export const forbidden = (message = 'You do not have access to this') => new AppError(403, 'forbidden', message);
 export const notFound = (what = 'This item') => new AppError(404, 'not_found', `${what} was not found`);
 export const conflict = (message: string) => new AppError(409, 'conflict', message);
-export const unavailable = (message: string) => new AppError(503, 'unavailable', message);
 
 export function ruleViolation(errors: RuleError[]): AppError {
   const fields: Record<string, string> = {};

@@ -2,7 +2,7 @@ import { CONDITION_LABEL, DEFAULT_CATEGORIES, formatQuantity, type DonationDraft
 import { cn } from '@/lib/cn';
 import { formatWhen } from '@/lib/format';
 
-export const DRAFT_LABEL: Record<DraftField, string> = {
+const DRAFT_LABEL: Record<DraftField, string> = {
   itemName: 'Item',
   categorySlug: 'Category',
   quantity: 'Quantity',
@@ -17,7 +17,7 @@ export const DRAFT_LABEL: Record<DraftField, string> = {
   pickupBy: 'Pickup before',
 };
 
-export function draftValue(field: DraftField, draft: DonationDraft): string | null {
+function draftValue(field: DraftField, draft: DonationDraft): string | null {
   switch (field) {
     case 'quantity':
       return draft.quantity.value ? formatQuantity(draft.quantity.value.amount, draft.quantity.value.unit) : null;

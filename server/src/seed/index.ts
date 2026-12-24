@@ -49,7 +49,7 @@ import { publicCode, toPoint } from '../utils/misc';
 import { drawPicture, type PictureKind } from './pictures';
 
 type Id = Types.ObjectId;
-export const DEMO_PASSWORD = 'Demo1234';
+const DEMO_PASSWORD = 'Demo1234';
 const HOUR = 3_600_000;
 
 const PEOPLE = {
@@ -73,8 +73,6 @@ const PEOPLE = {
 } as const satisfies Record<string, { name: string; email: string; role: Role }>;
 type Person = keyof typeof PEOPLE;
 
-/** Accounts offered on the sign-in page. */
-export const DEMO_LOGINS = [PEOPLE.sana, PEOPLE.ayesha, PEOPLE.hamza, PEOPLE.rukhsana, PEOPLE.admin];
 
 export async function seedDemo(): Promise<void> {
   const now = Date.now();

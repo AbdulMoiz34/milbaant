@@ -12,7 +12,7 @@ import { clearSettingsCache } from '../src/services/settings';
 export const app = createApp();
 export type Agent = ReturnType<typeof request.agent>;
 export const PASSWORD = 'Passw0rd1';
-export let meta: PublicMeta;
+let meta: PublicMeta;
 
 export async function start() {
   await connectDatabase();
