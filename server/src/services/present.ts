@@ -10,6 +10,7 @@ import {
   type DocumentDTO,
   type DonationDTO,
   type EventDTO,
+  type HouseholdContact,
   type ImageDTO,
   type LatLng,
   type NgoDTO,
@@ -344,7 +345,11 @@ export async function presentAllocations(viewer: Session, rows: AllocationDoc[],
         people: a.people,
         area: maySeeHousehold && request ? ref(c.areas, request.area) : null,
         ...(maySeeHousehold && request
-          ? { requestId: String(request._id), requestCode: request.code, name: userMap.get(String(a.beneficiary))?.name ?? 'Beneficiary' }
+          ? {
+              requestId: String(request._id),
+              requestCode: request.code,
+              ...(role === 'ngo' ? { name: userMap.get(String(a.beneficiary))?.name ?? 'Beneficiary' } : {}),
+            }
           : {}),
       },
       assignment: current ? (summaries.get(String(current._id)) ?? null) : null,
@@ -402,6 +407,14 @@ export function requestAccess(viewer: Session, r: BeneficiaryRequestDoc): Reques
   return null;
 }
 
+export const householdContact = (r: BeneficiaryRequestDoc, user: UserDoc | null | undefined): HouseholdContact => ({
+  name: user?.name ?? 'Beneficiary',
+  phone: user?.phone ?? '',
+  address: r.address,
+  location: r.exact ? toLatLng(r.location) : null,
+  notes: r.notes ?? null,
+});
+
 export async function presentRequests(viewer: Session, rows: BeneficiaryRequestDoc[], from?: LatLng | null): Promise<RequestDTO[]> {
   const c = await catalog();
   const [users, ngos] = await Promise.all([
@@ -414,7 +427,8 @@ export async function presentRequests(viewer: Session, rows: BeneficiaryRequestD
   return rows.map((r) => {
     const access = requestAccess(viewer, r);
     // Name, phone and address stay hidden until an NGO takes responsibility for the request.
-    const full = access === 'owner' || access === 'responsible' || access === 'admin';
+    // Admins see the request, and open contact details one by one through openHouseholdContact.
+    const full = access === 'owner' || access === 'responsible';
     const user = userMap.get(String(r.beneficiary));
     const center = toLatLng(c.areas.get(String(r.area))?.center);
     return {
@@ -427,15 +441,7 @@ export async function presentRequests(viewer: Session, rows: BeneficiaryRequestD
       urgency: r.urgency,
       status: r.status,
       area: ref(c.areas, r.area),
-      private: full
-        ? {
-            name: user?.name ?? 'Beneficiary',
-            phone: user?.phone ?? '',
-            address: r.address,
-            location: r.exact ? toLatLng(r.location) : null,
-            notes: r.notes ?? null,
-          }
-        : null,
+      private: full ? householdContact(r, user) : null,
       ngo: r.ngo ? ref(ngoMap, r.ngo) : null,
       decisionNote: r.decisionNote ?? null,
       ...(base && center ? { distanceKm: Math.round(distanceKm(base, center) * 10) / 10 } : {}),
@@ -488,9 +494,11 @@ export async function presentAssignments(viewer: Session, rows: AssignmentDoc[])
     const ngo = maps.ngo.get(String(a.ngo));
     const volunteer = maps.volunteer.get(String(a.volunteer));
     if (!d || !r || !al || !ngo || !volunteer) return [];
-    const self = viewer.user.role === 'volunteer';
+    const { role } = viewer.user;
     // Volunteers see addresses and phone numbers only between accepting and finishing.
-    const full = !self || ACTIVE_FOR_VOLUNTEER.includes(a.status);
+    const full = role !== 'volunteer' || ACTIVE_FOR_VOLUNTEER.includes(a.status);
+    // Admins follow the delivery without the household's name, phone or address.
+    const household = full && role !== 'admin';
     const donor = maps.person.get(String(d.donor));
     const beneficiary = maps.person.get(String(r.beneficiary));
     const category = categoryRef(c, d.category);
@@ -533,12 +541,12 @@ export async function presentAssignments(viewer: Session, rows: AssignmentDoc[])
         dropoff: {
           area: ref(c.areas, r.area),
           people: r.people,
-          name: full ? (beneficiary?.name ?? null) : null,
-          address: full ? r.address : null,
-          location: full ? toLatLng(r.location) : areaCenter(r.area),
-          exactLocation: full && r.exact,
-          phone: full ? (beneficiary?.phone ?? null) : null,
-          notes: full ? (r.notes ?? null) : null,
+          name: household ? (beneficiary?.name ?? null) : null,
+          address: household ? r.address : null,
+          location: household ? toLatLng(r.location) : areaCenter(r.area),
+          exactLocation: household && r.exact,
+          phone: household ? (beneficiary?.phone ?? null) : null,
+          notes: household ? (r.notes ?? null) : null,
         },
         ngoNote: a.ngoNote ?? null,
         notes: a.notes.map((n) => ({ id: String(n._id), text: n.text, at: iso(n.at)! })),

@@ -25,6 +25,7 @@ export const PERMISSIONS = {
   'donation:override': { label: 'Cancel any donation', roles: ['admin'] },
   'request:create': { label: 'Ask for food or essentials', roles: ['beneficiary'] },
   'request:review': { label: 'Review and approve household requests', roles: ['ngo'], verified: true },
+  'request:contact': { label: "Open a household's contact details (always recorded)", roles: ['admin'] },
   'allocation:manage': { label: 'Match donations with households', roles: ['ngo'], verified: true },
   'assignment:manage': { label: 'Assign volunteers and verify completion', roles: ['ngo'], verified: true },
   'assignment:deliver': { label: 'Accept and carry out deliveries', roles: ['volunteer'], verified: true },

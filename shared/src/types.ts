@@ -74,6 +74,7 @@ export interface PublicMeta {
   demoMode: boolean;
   aiEnabled: boolean;
   limits: { maxUploadMb: number; maxDonationPhotos: number };
+  pickupPhotoRequired: boolean;
   allowRegistration: boolean;
 }
 export interface PublicImpact {
@@ -314,6 +315,7 @@ export interface RequestDTO {
   createdAt: string;
   updatedAt: string;
 }
+export type HouseholdContact = NonNullable<RequestDTO['private']>;
 export interface RequestDetailDTO extends RequestDTO {
   allocation: {
     id: string;
@@ -533,10 +535,19 @@ export interface AdminUserDetail {
   donor?: DonorProfileDTO;
   ngo?: NgoDTO;
   volunteer?: VolunteerDTO;
-  beneficiary?: BeneficiaryProfileDTO;
+  /** Without the address: admins open contact details per request, and that is recorded. */
+  beneficiary?: Pick<BeneficiaryProfileDTO, 'householdSize' | 'area'>;
   activity: { donations: number; requests: number; deliveries: number; complaints: number };
 }
 export type SettingsDTO = PlatformSettings;
+/** Which outside services are connected. Never contains a key. */
+export interface SystemStatus {
+  ai: { connected: boolean; model: string | null };
+  storage: 'local' | 'cloudinary';
+  addressSearch: boolean;
+  database: 'local' | 'external';
+  demoMode: boolean;
+}
 
 /* -------- Realtime events. Payloads carry ids and statuses only, never personal details. */
 export interface ServerEvents {

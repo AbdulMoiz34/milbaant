@@ -1,8 +1,9 @@
 import type { Request, Response } from 'express';
 import { DateTime } from 'luxon';
 import { z } from 'zod';
-import { BRAND, ROLES, USER_STATUSES, categorySchema, serviceAreaSchema, settingsSchema, userRoleSchema, userStatusSchema } from '@milbaant/shared';
+import { BRAND, ROLES, USER_STATUSES, categorySchema, serviceAreaSchema, settingsSchema, userRoleSchema, userStatusSchema, type SystemStatus } from '@milbaant/shared';
 import { adminInsights } from '../ai/assist';
+import { env } from '../config/env';
 import { actorOf } from '../middleware/auth';
 import { createResetLink } from '../services/accounts';
 import * as admin from '../services/admin';
@@ -74,6 +75,15 @@ export async function auditLogs(req: Request, res: Response) {
 
 export async function settings(_req: Request, res: Response) {
   res.json(await getSettings());
+}
+export function system(_req: Request, res: Response) {
+  res.json({
+    ai: { connected: env.aiEnabled, model: env.aiEnabled ? env.GEMINI_MODEL : null },
+    storage: env.STORAGE_PROVIDER,
+    addressSearch: env.GEOCODER !== 'off',
+    database: env.MONGODB_URI ? 'external' : 'local',
+    demoMode: env.demoMode,
+  } satisfies SystemStatus);
 }
 export async function saveSettings(req: Request, res: Response) {
   res.json(await updateSettings(actorOf(req), body(req, settingsSchema)));

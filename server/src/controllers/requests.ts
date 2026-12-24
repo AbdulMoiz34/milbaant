@@ -29,3 +29,6 @@ export async function setStatus(req: Request, res: Response) {
   const input = body(req, requestStatusSchema);
   res.json(await requests.setRequestStatus(actorOf(req), param(req), input.status, input.note));
 }
+export async function contact(req: Request, res: Response) {
+  res.json(await requests.openHouseholdContact(actorOf(req), param(req)));
+}

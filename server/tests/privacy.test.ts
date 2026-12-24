@@ -96,6 +96,23 @@ describe('household privacy', () => {
     expect(JSON.stringify(seen.timeline)).not.toContain('nuts');
   });
 
+  it('gives admins contact details one request at a time, and records every time', async () => {
+    const x = await assignedDelivery();
+    const admin = await adminAgent();
+    for (const path of ['/api/requests?pageSize=100', `/api/requests/${x.wish.id}`, `/api/donations/${x.donation.id}`, '/api/assignments?pageSize=100', `/api/assignments/${x.assignment.id}`]) {
+      const { text } = await admin.get(path).expect(200);
+      for (const secret of [...SECRETS, x.home.me.name]) expect(text).not.toContain(secret);
+    }
+    // Account management shows who the person is, but not where they live.
+    expect((await admin.get(`/api/admin/users/${x.home.me.id}`).expect(200)).text).not.toContain('Secret Street');
+
+    await x.ngo.agent.post(`/api/admin/requests/${x.wish.id}/contact`).expect(403);
+    const opened = await admin.post(`/api/admin/requests/${x.wish.id}/contact`).expect(200);
+    expect(opened.body).toMatchObject({ name: x.home.me.name, address: 'House 7, Secret Street' });
+    const log = (await admin.get('/api/admin/audit-logs?action=request.contact_opened').expect(200)).body as { items: { entity: { id: string } }[] };
+    expect(log.items.map((l) => l.entity.id)).toEqual([x.wish.id]);
+  });
+
   it('leaves households out of exports', async () => {
     const x = await assignedDelivery();
     const admin = await adminAgent();

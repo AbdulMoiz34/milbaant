@@ -42,6 +42,7 @@ export async function publicMeta(_req: Request, res: Response) {
     demoMode: env.demoMode,
     aiEnabled: env.aiEnabled,
     limits: { maxUploadMb: env.MAX_UPLOAD_MB, maxDonationPhotos: settings.maxDonationPhotos },
+    pickupPhotoRequired: settings.requirePickupProof,
     allowRegistration: settings.allowRegistration,
   };
   res.json(payload);

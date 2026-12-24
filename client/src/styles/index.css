@@ -1,0 +1,196 @@
+@import 'tailwindcss';
+
+/* One family in three widths: wide for headlines and figures, normal for reading. */
+@import '@fontsource-variable/anek-latin/wdth.css';
+@import '@fontsource/noto-nastaliq-urdu/400.css';
+@import '@fontsource/noto-nastaliq-urdu/600.css';
+@import 'leaflet/dist/leaflet.css' layer(base);
+
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Deep green to emerald */
+  --color-brand-950: #08291f;
+  --color-brand-900: #0c3b2e;
+  --color-brand-800: #0f4c3a;
+  --color-brand-700: #12604a;
+  --color-brand-600: #0b7a57;
+  --color-brand-500: #149a6d;
+  --color-brand-300: #82cfb1;
+  --color-brand-200: #b9e3d2;
+  --color-brand-100: #daf0e6;
+  --color-brand-50: #eef7f2;
+
+  /* Warm orange */
+  --color-accent-700: #8f4108;
+  --color-accent-600: #b0520a;
+  --color-accent-500: #e1761b;
+  --color-accent-200: #f8d3ab;
+  --color-accent-100: #fce7d0;
+  --color-accent-50: #fef4e8;
+
+  --color-danger-700: #8e271d;
+  --color-danger-600: #b3362b;
+  --color-danger-200: #f0c2bc;
+  --color-danger-100: #f9deda;
+  --color-danger-50: #fdf1ef;
+
+  /* Slate text, steel details, off-white ground */
+  --color-ink-900: #1c2a30;
+  --color-ink-700: #3a4a51;
+  --color-ink-500: #57676d;
+  --color-ink-400: #7d8c91;
+  --color-steel-400: #93a3a5;
+  --color-steel-300: #b9c5c6;
+  --color-steel-200: #d8e0e0;
+  --color-paper: #f6f8f4;
+  --color-sunken: #edf1eb;
+  --color-surface: #ffffff;
+  --color-line: #dce3da;
+  --color-line-strong: #c0ccc1;
+
+  --font-sans: 'Anek Latin Variable', 'Noto Nastaliq Urdu', system-ui, sans-serif;
+  --font-urdu: 'Noto Nastaliq Urdu', 'Anek Latin Variable', serif;
+
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.625rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.0625rem;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 2.5rem;
+  --text-4xl: 3rem;
+  --text-4xl--line-height: 3.125rem;
+  --text-5xl: 3.75rem;
+  --text-5xl--line-height: 3.875rem;
+
+  /* Radius follows importance: controls are tight, sheets are generous. */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+
+  --shadow-pop: 0 12px 32px -8px rgb(8 41 31 / 0.24), 0 2px 6px rgb(8 41 31 / 0.08);
+}
+
+@utility font-display {
+  font-stretch: 116%;
+  font-weight: 700;
+  letter-spacing: -0.012em;
+}
+@utility font-figure {
+  font-stretch: 112%;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+@utility urdu {
+  font-family: var(--font-urdu);
+  direction: rtl;
+  line-height: 2.1;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    background: var(--color-paper);
+  }
+  body {
+    color: var(--color-ink-900);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+  }
+  button,
+  [role='button'],
+  label[for],
+  select {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-accent-500);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: var(--color-brand-200);
+  }
+  /* Keeps iPhones from zooming into form fields. */
+  input,
+  select,
+  textarea {
+    font-size: max(1rem, 16px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .leaflet-container {
+    font-family: var(--font-sans);
+    background: var(--color-sunken);
+    border-radius: inherit;
+    z-index: 0;
+  }
+  .leaflet-container .leaflet-control-attribution {
+    font-size: 11px;
+    background: rgb(255 255 255 / 0.85);
+  }
+  .leaflet-popup-content-wrapper {
+    border-radius: 10px;
+    box-shadow: var(--shadow-pop);
+  }
+  .leaflet-popup-content {
+    margin: 12px 14px;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes listening {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(225 118 27 / 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 16px rgb(225 118 27 / 0);
+  }
+}
+@keyframes shimmer {
+  50% {
+    opacity: 0.55;
+  }
+}

@@ -19,7 +19,7 @@ const pick = (d: PlatformSettings): PlatformSettings => ({
 export async function getSettings(): Promise<PlatformSettings> {
   if (cached && Date.now() - cached.at < TTL) return cached.value;
   const doc = await PlatformSetting.findOne({ key: 'platform' }).lean<PlatformSettingDoc>();
-  const value = pick({ ...DEFAULT_SETTINGS, ...(doc ?? {}) });
+  const value = pick({ ...DEFAULT_SETTINGS, ...doc });
   cached = { value, at: Date.now() };
   return value;
 }

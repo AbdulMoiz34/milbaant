@@ -68,7 +68,7 @@ export async function getUser(id: string): Promise<AdminUserDetail> {
     ...(profile.donor ? { donor: profile.donor } : {}),
     ...(profile.ngo ? { ngo: profile.ngo } : {}),
     ...(profile.volunteer ? { volunteer: profile.volunteer } : {}),
-    ...(profile.beneficiary ? { beneficiary: profile.beneficiary } : {}),
+    ...(profile.beneficiary ? { beneficiary: { householdSize: profile.beneficiary.householdSize, area: profile.beneficiary.area } } : {}),
     activity: { donations, requests, deliveries, complaints },
   };
 }

@@ -3,6 +3,7 @@ import {
   OPEN_REQUEST_STATUSES,
   REQUEST_TRANSITIONS,
   canTransition,
+  type HouseholdContact,
   type Page,
   type RequestDTO,
   type RequestDetailDTO,
@@ -37,7 +38,7 @@ import { conflict, forbidden, notFound } from '../utils/errors';
 import { escapeRegex, iso, publicCode, round2, same, toPoint } from '../utils/misc';
 import { activeArea, activeCategory } from './catalog';
 import { ngoMemberIds, verifiedNgosFor } from './people';
-import { eventsFor, firstName, presentEvent, presentImage, presentRequests, requestAccess } from './present';
+import { eventsFor, firstName, householdContact, presentEvent, presentImage, presentRequests, requestAccess } from './present';
 import { runWorkflow } from './workflow';
 
 const MAX_OPEN_REQUESTS = 5;
@@ -154,6 +155,15 @@ export async function getRequest(actor: Actor, id: string): Promise<RequestDetai
     allocation: access === 'open' ? null : await currentAllocation(actor, r),
     timeline: events.map(presentEvent),
   };
+}
+
+/** Admins may need to call a household, for example about a problem report. Every time is recorded. */
+export async function openHouseholdContact(actor: Actor, id: string): Promise<HouseholdContact> {
+  const r = await BeneficiaryRequest.findById(id).lean<BeneficiaryRequestDoc>();
+  if (!r) throw notFound('This request');
+  const user = await User.findById(r.beneficiary).select('name phone').lean<UserDoc>();
+  await runWorkflow(actor, (fx) => fx.audit('request.contact_opened', { type: 'request', id: r._id, label: r.code }));
+  return householdContact(r, user);
 }
 
 async function currentAllocation(actor: Actor, r: BeneficiaryRequestDoc): Promise<RequestDetailDTO['allocation']> {

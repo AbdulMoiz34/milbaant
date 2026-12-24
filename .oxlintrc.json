@@ -1,7 +1,18 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "react", "import", "unicorn"],
-  "categories": { "correctness": "error", "suspicious": "warn" },
-  "rules": { "unicorn/no-array-sort": "off", "import/no-unassigned-import": "off", "react/react-in-jsx-scope": "off", "no-await-in-loop": "off", "unicorn/consistent-function-scoping": "off", "typescript/consistent-return": "off", "no-shadow": "off" },
+  "plugins": ["typescript", "react", "import", "unicorn", "jsx-a11y"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    "eqeqeq": ["error", "smart"],
+    "no-console": "error",
+    "typescript/no-explicit-any": "error",
+    "react/jsx-key": "error",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+    "react/react-in-jsx-scope": "off",
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "jsx-a11y/no-autofocus": "off",
+    "jsx-a11y/control-has-associated-label": ["error", { "depth": 5 }]
+  },
   "ignorePatterns": ["**/dist/**", "**/node_modules/**", "e2e/output/**"]
 }
