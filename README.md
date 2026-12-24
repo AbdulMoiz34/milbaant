@@ -86,7 +86,7 @@ The full list with explanations is in [`.env.example`](.env.example). An admin c
 |---|---|
 | `npm run dev` | API on port 4000 and web app on port 5173, both reload on change |
 | `npm run build` | Finished web app in `client/dist`, finished server in `server/dist` |
-| `npm start` | Runs the finished build. One server delivers both the app and the API |
+| `npm start` | Runs the finished build on port 4000. One server delivers both the app and the API |
 | `npm test` | Unit tests for the parser and API tests against a real MongoDB |
 | `npm run test:e2e` | Builds the app and tests it in a real browser with a temporary database |
 | `npm run typecheck`, `npm run lint` | Static checks |

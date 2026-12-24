@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { env } from './config/env';
+import { IS_BUILD, env } from './config/env';
 import { connectDatabase, disconnectDatabase } from './db/connect';
 import { createApp } from './app';
 import { startScheduler, stopScheduler } from './jobs/scheduler';
@@ -25,7 +25,7 @@ async function main() {
     process.exit(1);
   });
   server.listen(env.PORT, () => {
-    logger.info(`API ready on http://localhost:${env.PORT}`);
+    logger.info(`${IS_BUILD ? 'App and API' : 'API'} ready on http://localhost:${env.PORT}`);
     logger.info(`AI: ${env.aiEnabled ? env.GEMINI_MODEL : 'built-in parser and rules'} | Storage: ${env.STORAGE_PROVIDER} | Demo data: ${env.demoMode ? 'on' : 'off'}`);
   });
   if (env.isProduction && !env.https) logger.warn('CLIENT_URL does not start with https://. Voice input, location sharing and secure cookies need HTTPS once this is online.');

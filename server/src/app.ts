@@ -6,7 +6,7 @@ import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
-import { REPO_ROOT, env, isAllowedOrigin } from './config/env';
+import { IS_BUILD, REPO_ROOT, env, isAllowedOrigin } from './config/env';
 import { attachSession, sameSiteOnly } from './middleware/auth';
 import { apiNotFound, handleErrors } from './middleware/errors';
 import { generalLimit } from './middleware/limits';
@@ -61,9 +61,9 @@ export function createApp(): Express {
   app.use('/api', api);
   app.use('/api', apiNotFound);
 
-  // In production one server can deliver both the API and the web app.
+  // The finished build delivers both the API and the web app.
   const client = path.join(REPO_ROOT, 'client', 'dist');
-  if (env.isProduction && existsSync(path.join(client, 'index.html'))) {
+  if (IS_BUILD && existsSync(path.join(client, 'index.html'))) {
     app.use('/assets', express.static(path.join(client, 'assets'), { immutable: true, maxAge: '1y' }));
     app.use(express.static(client, { index: false, maxAge: '1h' }));
     app.get('/{*path}', (_req, res) => {

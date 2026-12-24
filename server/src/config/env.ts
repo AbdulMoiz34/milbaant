@@ -19,6 +19,8 @@ function findServerRoot(): string {
 export const SERVER_ROOT = findServerRoot();
 export const REPO_ROOT = path.dirname(SERVER_ROOT);
 export const DATA_DIR = path.join(SERVER_ROOT, '.data');
+/** True for "npm start", false while developing with "npm run dev". */
+export const IS_BUILD = path.dirname(fileURLToPath(import.meta.url)).startsWith(path.join(SERVER_ROOT, 'dist'));
 
 if (process.env.NODE_ENV !== 'test') dotenv.config({ path: path.join(REPO_ROOT, '.env'), quiet: true });
 
@@ -33,7 +35,8 @@ const optional = z.preprocess(blank, z.string().trim().optional());
 const schema = z.object({
   NODE_ENV: z.preprocess(blank, z.enum(['development', 'test', 'production']).default('development')),
   PORT: z.preprocess(blank, z.coerce.number().int().default(4000)),
-  CLIENT_URL: z.preprocess(blank, z.string().default('http://localhost:5173')),
+  /** The finished build delivers the web app itself. During development Vite does. */
+  CLIENT_URL: z.preprocess(blank, z.string().optional()),
   TRUST_PROXY: z.preprocess(blank, z.coerce.number().int().min(0).default(0)),
   MONGODB_URI: optional,
   JWT_SECRET: optional,
@@ -87,7 +90,7 @@ if (isProduction) {
   if (problems.length) throw new Error(`Cannot start in production:\n  ${problems.join('\n  ')}`);
 }
 
-const clientOrigins = raw.CLIENT_URL.split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean);
+const clientOrigins = (raw.CLIENT_URL ?? `http://localhost:${IS_BUILD ? raw.PORT : 5173}`).split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean);
 
 export const env = {
   ...raw,
