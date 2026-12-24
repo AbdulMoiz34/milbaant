@@ -42,8 +42,16 @@ async function startLocalDatabase(): Promise<string> {
     replSet: { name: REPLICA_SET, count: 1, storageEngine: 'wiredTiger' },
     instanceOpts: [{ port: LOCAL_PORT, dbPath, storageEngine: 'wiredTiger' }],
   });
-  await server.start();
-  await server.waitUntilRunning();
+  try {
+    await server.start();
+    await server.waitUntilRunning();
+  } catch (error) {
+    throw new Error(
+      'The local MongoDB could not start. Check your internet connection, because it is downloaded the first time. ' +
+        'If it does not run on this computer, create a free MongoDB Atlas database and put its address into .env as MONGODB_URI.',
+      { cause: error },
+    );
+  }
   localServer = { stop: () => server.stop({ doCleanup: false }) };
   return LOCAL_URI;
 }

@@ -46,6 +46,6 @@ async function main() {
 }
 
 main().catch((error: unknown) => {
-  logger.error({ err: error }, 'The server could not start');
+  logger.error(env.isProduction ? { err: error } : {}, `The server could not start. ${error instanceof Error ? error.message : String(error)}`);
   setTimeout(() => process.exit(1), 200);
 });
