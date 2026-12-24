@@ -72,7 +72,7 @@ export function ConfirmReceipt({ assignmentId, what }: { assignmentId: string; w
     <section className="grid gap-4 rounded-xl border-2 border-accent-500 bg-accent-50 p-5 sm:p-6">
       <div>
         <h2 className="text-xl font-bold">Did everything arrive?</h2>
-        <p lang="ur" className="urdu text-lg text-ink-700">
+        <p lang="ur" className="urdu mt-1 w-fit text-lg text-ink-700">
           کیا سب کچھ مل گیا؟
         </p>
         <p className="mt-1 text-ink-700">{what}</p>

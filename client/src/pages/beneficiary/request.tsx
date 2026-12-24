@@ -1,6 +1,6 @@
 import { ArrowLeft, Bike } from 'lucide-react';
 import { Link, useParams } from 'react-router';
-import { REQUEST_STATUS, REQUEST_URGENCY_LABEL, VEHICLE_LABEL, formatQuantity, type RequestDetailDTO, type RequestStatus } from '@milbaant/shared';
+import { REQUEST_STATUS, REQUEST_URGENCY_LABEL, formatQuantity, travelsBy, type RequestDetailDTO, type RequestStatus } from '@milbaant/shared';
 import { CallLink, RateForm, ReportProblem } from '@/components/domain/bits';
 import { Gallery } from '@/components/domain/photos';
 import { Button } from '@/components/ui/button';
@@ -60,7 +60,7 @@ function Detail({ request: r }: { request: RequestDetailDTO }) {
         )}
         <div className="grid gap-6">
           {a && (
-            <Panel title="What is coming">
+            <Panel title={['delivered', 'received'].includes(r.status) ? 'What arrived' : 'What is coming'}>
               <p className="font-semibold">{a.donationTitle}</p>
               <p>{formatQuantity(a.amount, a.unit)}</p>
               {a.volunteer && (
@@ -68,7 +68,7 @@ function Detail({ request: r }: { request: RequestDetailDTO }) {
                   <p className="flex items-center gap-2 font-semibold">
                     <Bike className="size-5 text-brand-600" aria-hidden /> {a.volunteer.name}
                   </p>
-                  <p className="text-sm text-ink-500">Comes by {VEHICLE_LABEL[a.volunteer.vehicle].toLowerCase()}</p>
+                  <p className="text-sm text-ink-500">{['delivered', 'received'].includes(r.status) ? 'Came' : 'Comes'} {travelsBy(a.volunteer.vehicle)}</p>
                   {a.volunteer.phone && <CallLink phone={a.volunteer.phone} />}
                 </div>
               )}

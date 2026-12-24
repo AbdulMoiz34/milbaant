@@ -192,6 +192,10 @@ export const ASSIGNMENT_STATUS: Record<AssignmentStatus, StatusMeta & { action: 
   cancelled: { label: 'Cancelled by NGO', tone: 'neutral', action: '' },
 };
 
+/** The same status for everyone who follows a delivery without carrying it out. */
+export const followedStatus = (status: AssignmentStatus): StatusMeta =>
+  status === 'assigned' ? { label: 'Waiting for the volunteer', tone: 'attention' } : ASSIGNMENT_STATUS[status];
+
 export const ASSIGNMENT_FLOW: AssignmentStatus[] = [
   'assigned',
   'accepted',

@@ -1,8 +1,8 @@
 import { ChevronLeft, ChevronRight, CircleAlert, RefreshCw, type LucideIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { StatusMeta, Tone } from '@milbaant/shared';
-import { errorMessage } from '@/lib/api';
+import { errorMessage, isUnreachable } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { initials } from '@/lib/format';
 import { Button } from './button';
@@ -145,11 +145,25 @@ export function EmptyState({ icon: Icon, title, children, action, compact }: { i
     </div>
   );
 }
+/** Explains what went wrong. When the server cannot be reached it keeps trying by itself. */
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  const unreachable = isUnreachable(error);
+  const retry = useRef(onRetry);
+  useEffect(() => {
+    retry.current = onRetry;
+  });
+  useEffect(() => {
+    if (!unreachable) return;
+    const timer = setInterval(() => retry.current?.(), 4000);
+    return () => clearInterval(timer);
+  }, [unreachable]);
   return (
     <div role="alert" className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-lg border border-danger-200 bg-danger-50 p-5">
       <CircleAlert className="size-6 text-danger-600" aria-hidden />
-      <p className="min-w-52 flex-1 font-medium text-danger-700">{errorMessage(error)}</p>
+      <p className="min-w-52 flex-1 font-medium text-danger-700">
+        {errorMessage(error)}
+        {unreachable && onRetry && <span className="block text-sm font-normal text-ink-700">We keep trying. This page continues by itself.</span>}
+      </p>
       {onRetry && (
         <Button variant="secondary" size="sm" icon={<RefreshCw aria-hidden />} onClick={onRetry}>
           Try again

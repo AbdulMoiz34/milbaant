@@ -1,4 +1,4 @@
-import { ASSIGNMENT_STATUS, type AssignmentDTO, type TrackingPointDTO } from '@milbaant/shared';
+import { followedStatus, type AssignmentDTO, type TrackingPointDTO } from '@milbaant/shared';
 import { formatAgo } from '@/lib/format';
 import { MapView, type MapPin } from './map';
 
@@ -9,7 +9,7 @@ export function deliveryPins(tasks: AssignmentDTO[], linkTo?: (t: AssignmentDTO)
       <>
         <strong>{title}</strong>
         <span className="block">{text}</span>
-        <span className="block text-ink-500">{ASSIGNMENT_STATUS[t.status].label}</span>
+        <span className="block text-ink-500">{followedStatus(t.status).label}</span>
         {linkTo && (
           <a href={linkTo(t)} className="font-semibold">
             Open donation

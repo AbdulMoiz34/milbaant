@@ -71,4 +71,6 @@ export const api = {
 export const mediaUrl = (path: string) => (path.startsWith('/api') ? `${BASE}${path}` : path);
 export const socketUrl = BASE || undefined;
 export const errorMessage = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong. Try again.');
+/** The server is starting, restarting or out of reach. Trying again is worth it. */
+export const isUnreachable = (e: unknown) => e instanceof ApiError && (e.code === 'offline' || e.code === 'bad_response');
 export const errorFields = (e: unknown) => (e instanceof ApiError ? e.fields : {});

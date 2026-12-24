@@ -62,6 +62,7 @@ function Detail({ donation: d }: { donation: DonationDetailDTO }) {
       donation={d}
       backTo="/donor/donations"
       backLabel="My donations"
+      ownDonation
       onAnswer={(v) => actions.answer.mutateAsync(v)}
       next={
         <>

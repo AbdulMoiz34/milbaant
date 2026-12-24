@@ -12,6 +12,7 @@
     "react/react-in-jsx-scope": "off",
     "jsx-a11y/prefer-tag-over-role": "off",
     "jsx-a11y/no-autofocus": "off",
+    "jsx-a11y/no-noninteractive-tabindex": ["error", { "roles": ["region", "tabpanel"] }],
     "jsx-a11y/control-has-associated-label": ["error", { "depth": 5 }]
   },
   "ignorePatterns": ["**/dist/**", "**/node_modules/**", "e2e/output/**"]

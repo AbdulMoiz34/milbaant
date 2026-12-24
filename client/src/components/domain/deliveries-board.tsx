@@ -1,7 +1,7 @@
 import { Bike, MapPinOff, Radio } from 'lucide-react';
 import { Suspense, lazy, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { ASSIGNMENT_FLOW, ASSIGNMENT_STATUS, formatQuantity, type AssignmentDTO } from '@milbaant/shared';
+import { ASSIGNMENT_FLOW, followedStatus, formatQuantity, type AssignmentDTO } from '@milbaant/shared';
 import { Button } from '@/components/ui/button';
 import { EmptyState, Pagination, QueryView, Skeleton, StatusChip } from '@/components/ui/display';
 import { Segmented } from '@/components/ui/form';
@@ -99,12 +99,12 @@ function DeliveryItem({ task: t, to, focused, onFocus }: { task: AssignmentDTO; 
             {formatQuantity(t.amount, t.unit)}, {t.pickup.area.name} to {t.dropoff.area?.name}
           </p>
         </div>
-        <StatusChip meta={ASSIGNMENT_STATUS[t.status]} />
+        <StatusChip meta={followedStatus(t.status)} />
       </div>
       {step >= 0 && (
         <ol aria-label={`Step ${step + 1} of ${ASSIGNMENT_FLOW.length}`} className="flex gap-1">
           {ASSIGNMENT_FLOW.map((s, i) => (
-            <li key={s} title={ASSIGNMENT_STATUS[s].label} className={cn('h-1.5 flex-1 rounded-full', i < step || t.status === 'delivered' ? 'bg-brand-600' : i === step ? 'bg-accent-500' : 'bg-steel-200')} />
+            <li key={s} title={followedStatus(s).label} className={cn('h-1.5 flex-1 rounded-full', i < step || t.status === 'delivered' ? 'bg-brand-600' : i === step ? 'bg-accent-500' : 'bg-steel-200')} />
           ))}
         </ol>
       )}

@@ -14,7 +14,7 @@ export function DonationRow({ donation: d, to, showDonor, action, statusLabel }:
   const open = d.status === 'submitted' || d.status === 'accepted' || d.status === 'allocated' || d.status === 'assigned';
   return (
     <li className="group relative grid grid-cols-[5.5rem_1fr] gap-x-4 gap-y-3 p-4 transition-colors hover:bg-paper sm:grid-cols-[7.5rem_1fr_auto] sm:items-center sm:p-5">
-      <div className="overflow-hidden rounded-md bg-sunken">
+      <div className="self-start overflow-hidden rounded-md bg-sunken sm:self-center">
         {d.images[0] ? (
           <Photo image={d.images[0]} alt="" className="aspect-4/3 w-full" />
         ) : (

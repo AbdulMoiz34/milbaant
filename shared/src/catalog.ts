@@ -71,6 +71,9 @@ export const VEHICLE_LABEL: Record<Vehicle, string> = {
   on_foot: 'On foot',
 };
 
+/** "by car", "on foot" */
+export const travelsBy = (v: Vehicle) => (v === 'on_foot' ? 'on foot' : `by ${VEHICLE_LABEL[v].toLowerCase()}`);
+
 export const REQUEST_URGENCIES = ['today', 'this_week', 'flexible'] as const;
 export type RequestUrgency = (typeof REQUEST_URGENCIES)[number];
 export const REQUEST_URGENCY_LABEL: Record<RequestUrgency, string> = {

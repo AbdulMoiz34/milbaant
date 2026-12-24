@@ -3,14 +3,14 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import {
   ALLOCATION_STATUS,
-  ASSIGNMENT_STATUS,
   CONDITION_LABEL,
   DONATION_STATUS,
-  VEHICLE_LABEL,
   donationTiers,
+  followedStatus,
   formatDistance,
   formatQuantity,
   navigationUrl,
+  travelsBy,
   type AllocationDTO,
   type DonationDetailDTO,
 } from '@milbaant/shared';
@@ -33,10 +33,12 @@ interface Props {
   deliveriesHeader?: ReactNode;
   onAnswer?: (v: { questionId: string; answer: string }) => Promise<unknown>;
   footer?: ReactNode;
+  /** Donors know who they are. */
+  ownDonation?: boolean;
 }
 
 /** The donation page shared by donors, NGOs and admins. The API decides what each of them can read. */
-export function DonationView({ donation: d, backTo, backLabel, next, deliveryActions, deliveriesHeader, onAnswer, footer }: Props) {
+export function DonationView({ donation: d, backTo, backLabel, next, deliveryActions, deliveriesHeader, onAnswer, footer, ownDonation }: Props) {
   const pickupProofs = d.proofs.filter((p) => p.kind === 'pickup_proof');
   const deliveryProofs = d.proofs.filter((p) => p.kind === 'delivery_proof');
   const waiting = ['submitted', 'accepted', 'allocated', 'assigned'].includes(d.status);
@@ -71,7 +73,7 @@ export function DonationView({ donation: d, backTo, backLabel, next, deliveryAct
       ),
     },
     ...(d.pickup.instructions ? [{ label: 'Pickup instructions', value: d.pickup.instructions }] : []),
-    { label: 'Donor', value: <>{d.donor.name}{d.pickup.contactPhone && <span className="block"><CallLink phone={d.pickup.contactPhone} /></span>}</> },
+    { label: ownDonation ? 'Your contact' : 'Donor', value: <>{d.donor.name}{d.pickup.contactPhone && <span className="block"><CallLink phone={d.pickup.contactPhone} /></span>}</> },
     ...(d.ngo ? [{ label: 'NGO', value: <>{d.ngo.name}{d.ngo.phone && <span className="block"><CallLink phone={d.ngo.phone} /></span>}</> }] : []),
   ];
 
@@ -212,10 +214,10 @@ function DeliveryRow({ allocation: a, actions }: { allocation: AllocationDTO; ac
           <span className="inline-flex items-center gap-1.5">
             <Bike className="size-4 text-ink-500" aria-hidden />
             <span>
-              <strong>{v.volunteer.name}</strong>, {VEHICLE_LABEL[v.volunteer.vehicle].toLowerCase()}
+              <strong>{v.volunteer.name}</strong>, {travelsBy(v.volunteer.vehicle)}
             </span>
           </span>
-          <span>{ASSIGNMENT_STATUS[v.status].label}</span>
+          <span>{followedStatus(v.status).label}</span>
           {v.volunteer.phone && <CallLink phone={v.volunteer.phone} />}
         </p>
       )}
